@@ -1,0 +1,15 @@
+pluginManagement {
+	repositories {
+		maven {
+			name = 'Fabric'
+			url = 'https://maven.fabricmc.net/'
+		}
+		mavenCentral()
+		gradlePluginPortal()
+	}
+}
+
+rootProject.name = 'borrowed-wings'
+
+// Reine Logik ohne Minecraft-Abhaengigkeit (spaeter 1:1 nach Rust portiert)
+include 'core'

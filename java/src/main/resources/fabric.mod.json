@@ -1,0 +1,23 @@
+{
+	"schemaVersion": 1,
+	"id": "borrowed_wings",
+	"version": "${version}",
+	"name": "Borrowed Wings",
+	"description": "Creative flight in survival that costs XP and/or hunger while you fly.",
+	"authors": ["JBTastic"],
+	"contact": {
+		"sources": "https://github.com/JBTastic/borrowed-wings"
+	},
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["io.github.jbtastic.borrowedwings.BorrowedWings"],
+		"client": ["io.github.jbtastic.borrowedwings.client.BorrowedWingsClient"]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
