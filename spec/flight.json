@@ -1,0 +1,111 @@
+{
+  "description": "Flugphasen pro Tick. Phasen: IDLE (am Boden oder freier Fall), FLYING, SINKING (3 s langsames Sinken nach leerer Ressource oder Einschraenkung). Jeder Schritt wird 'repeat' Ticks (Standard 1) mit demselben Input ausgefuehrt; 'expect' gilt fuer den letzten Tick, 'events' sind alle Ereignisse des Schritts in Reihenfolge. Warnungen werden wieder scharf, wenn die Restzeit um 'rearmMargin' ueber die Schwelle steigt oder ein neuer Flug startet.",
+  "defaults": { "warnFirstSeconds": 10.0, "warnSecondSeconds": 5.0, "sinkTicks": 60, "rearmMargin": 2.0 },
+  "inputDefaults": { "flying": false, "canStart": true, "empty": false, "remaining": 1000.0, "restricted": false, "onGround": false },
+  "scenarios": [
+    {
+      "name": "Starten und freiwillig stoppen",
+      "steps": [
+        { "input": {}, "expect": { "phase": "IDLE", "mayFly": true, "resetFall": false }, "events": [] },
+        { "input": { "flying": true }, "expect": { "phase": "FLYING", "mayFly": true, "resetFall": true }, "events": ["STARTED"] },
+        { "repeat": 10, "input": { "flying": true }, "expect": { "phase": "FLYING", "mayFly": true, "resetFall": true }, "events": [] },
+        { "input": { "flying": false }, "expect": { "phase": "IDLE", "mayFly": true, "resetFall": false }, "events": ["STOPPED"] }
+      ]
+    },
+    {
+      "name": "Ohne Mindestwerte kein Start",
+      "steps": [
+        { "input": { "canStart": false }, "expect": { "phase": "IDLE", "mayFly": false, "resetFall": false }, "events": [] },
+        { "input": { "canStart": false, "flying": true }, "expect": { "phase": "IDLE", "mayFly": false, "resetFall": false }, "events": [] }
+      ]
+    },
+    {
+      "name": "Eingeschraenkt (z. B. Wasser, Kampf): kein Start",
+      "steps": [
+        { "input": { "restricted": true, "flying": true }, "expect": { "phase": "IDLE", "mayFly": false, "resetFall": false }, "events": [] }
+      ]
+    },
+    {
+      "name": "Warnungen bei 10 s und 5 s, je einmal",
+      "steps": [
+        { "input": { "flying": true, "remaining": 20.0 }, "expect": { "phase": "FLYING", "mayFly": true, "resetFall": true }, "events": ["STARTED"] },
+        { "input": { "flying": true, "remaining": 9.9 }, "expect": { "phase": "FLYING", "mayFly": true, "resetFall": true }, "events": ["WARN_FIRST"] },
+        { "repeat": 5, "input": { "flying": true, "remaining": 9.0 }, "expect": { "phase": "FLYING", "mayFly": true, "resetFall": true }, "events": [] },
+        { "input": { "flying": true, "remaining": 4.9 }, "expect": { "phase": "FLYING", "mayFly": true, "resetFall": true }, "events": ["WARN_SECOND"] },
+        { "repeat": 5, "input": { "flying": true, "remaining": 4.0 }, "expect": { "phase": "FLYING", "mayFly": true, "resetFall": true }, "events": [] }
+      ]
+    },
+    {
+      "name": "Sprung direkt unter 5 s: nur die zweite Warnung",
+      "steps": [
+        { "input": { "flying": true, "remaining": 20.0 }, "expect": { "phase": "FLYING", "mayFly": true, "resetFall": true }, "events": ["STARTED"] },
+        { "input": { "flying": true, "remaining": 4.0 }, "expect": { "phase": "FLYING", "mayFly": true, "resetFall": true }, "events": ["WARN_SECOND"] },
+        { "input": { "flying": true, "remaining": 8.0 }, "expect": { "phase": "FLYING", "mayFly": true, "resetFall": true }, "events": [] }
+      ]
+    },
+    {
+      "name": "Warnung wird nach Auffuellen wieder scharf",
+      "steps": [
+        { "input": { "flying": true, "remaining": 9.0 }, "expect": { "phase": "FLYING", "mayFly": true, "resetFall": true }, "events": ["STARTED", "WARN_FIRST"] },
+        { "input": { "flying": true, "remaining": 11.0 }, "expect": { "phase": "FLYING", "mayFly": true, "resetFall": true }, "events": [] },
+        { "input": { "flying": true, "remaining": 9.5 }, "expect": { "phase": "FLYING", "mayFly": true, "resetFall": true }, "events": [] },
+        { "input": { "flying": true, "remaining": 30.0 }, "expect": { "phase": "FLYING", "mayFly": true, "resetFall": true }, "events": [] },
+        { "input": { "flying": true, "remaining": 9.5 }, "expect": { "phase": "FLYING", "mayFly": true, "resetFall": true }, "events": ["WARN_FIRST"] }
+      ]
+    },
+    {
+      "name": "Neuer Flug setzt Warnungen zurueck",
+      "steps": [
+        { "input": { "flying": true, "remaining": 9.0 }, "expect": { "phase": "FLYING", "mayFly": true, "resetFall": true }, "events": ["STARTED", "WARN_FIRST"] },
+        { "input": { "flying": false, "remaining": 9.0 }, "expect": { "phase": "IDLE", "mayFly": true, "resetFall": false }, "events": ["STOPPED"] },
+        { "input": { "flying": true, "remaining": 9.0 }, "expect": { "phase": "FLYING", "mayFly": true, "resetFall": true }, "events": ["STARTED", "WARN_FIRST"] }
+      ]
+    },
+    {
+      "name": "Ressource leer: 3 s sinken, dann freier Fall",
+      "steps": [
+        { "input": { "flying": true, "remaining": 1.0 }, "expect": { "phase": "FLYING", "mayFly": true, "resetFall": true }, "events": ["STARTED", "WARN_SECOND"] },
+        { "input": { "flying": true, "empty": true, "canStart": false, "remaining": 0.0 }, "expect": { "phase": "SINKING", "mayFly": false, "resetFall": true }, "events": ["SINKING_STARTED"] },
+        { "repeat": 59, "input": { "flying": false, "empty": true, "canStart": false, "remaining": 0.0 }, "expect": { "phase": "SINKING", "mayFly": false, "resetFall": true }, "events": [] },
+        { "input": { "flying": false, "empty": true, "canStart": false, "remaining": 0.0 }, "expect": { "phase": "IDLE", "mayFly": false, "resetFall": false }, "events": ["SINKING_ENDED"] }
+      ]
+    },
+    {
+      "name": "Sinken endet frueher bei Bodenkontakt",
+      "steps": [
+        { "input": { "flying": true }, "expect": { "phase": "FLYING", "mayFly": true, "resetFall": true }, "events": ["STARTED"] },
+        { "input": { "flying": true, "empty": true, "canStart": false }, "expect": { "phase": "SINKING", "mayFly": false, "resetFall": true }, "events": ["SINKING_STARTED"] },
+        { "repeat": 10, "input": { "empty": true, "canStart": false }, "expect": { "phase": "SINKING", "mayFly": false, "resetFall": true }, "events": [] },
+        { "input": { "empty": true, "canStart": false, "onGround": true }, "expect": { "phase": "IDLE", "mayFly": false, "resetFall": false }, "events": ["SINKING_ENDED"] }
+      ]
+    },
+    {
+      "name": "Waehrend des Sinkens kein Neustart, auch wenn wieder genug da ist",
+      "steps": [
+        { "input": { "flying": true }, "expect": { "phase": "FLYING", "mayFly": true, "resetFall": true }, "events": ["STARTED"] },
+        { "input": { "flying": true, "empty": true }, "expect": { "phase": "SINKING", "mayFly": false, "resetFall": true }, "events": ["SINKING_STARTED"] },
+        { "repeat": 5, "input": { "flying": true, "canStart": true }, "expect": { "phase": "SINKING", "mayFly": false, "resetFall": true }, "events": [] }
+      ]
+    },
+    {
+      "name": "Einschraenkung waehrend des Flugs: sinken",
+      "steps": [
+        { "input": { "flying": true }, "expect": { "phase": "FLYING", "mayFly": true, "resetFall": true }, "events": ["STARTED"] },
+        { "input": { "flying": true, "restricted": true }, "expect": { "phase": "SINKING", "mayFly": false, "resetFall": true }, "events": ["SINKING_STARTED"] }
+      ]
+    },
+    {
+      "name": "Abfangen im Fall: Flugstart setzt Fallhoehe zurueck",
+      "steps": [
+        { "repeat": 20, "input": {}, "expect": { "phase": "IDLE", "mayFly": true, "resetFall": false }, "events": [] },
+        { "input": { "flying": true }, "expect": { "phase": "FLYING", "mayFly": true, "resetFall": true }, "events": ["STARTED"] },
+        { "input": { "flying": false }, "expect": { "phase": "IDLE", "mayFly": true, "resetFall": false }, "events": ["STOPPED"] }
+      ]
+    }
+  ],
+  "invalidRules": [
+    { "name": "zweite Warnung nach der ersten", "warnFirstSeconds": 5.0, "warnSecondSeconds": 10.0, "sinkTicks": 60, "rearmMargin": 2.0 },
+    { "name": "negative Sinkdauer",             "warnFirstSeconds": 10.0, "warnSecondSeconds": 5.0, "sinkTicks": -1, "rearmMargin": 2.0 },
+    { "name": "negative Marge",                 "warnFirstSeconds": 10.0, "warnSecondSeconds": 5.0, "sinkTicks": 60, "rearmMargin": -1.0 }
+  ]
+}

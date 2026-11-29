@@ -9,5 +9,8 @@ Neue Fälle kommen zuerst hierher (Test-Driven Development).
 | `costs.json` | Standardkosten und Kostenrechnung pro Tick |
 | `xp.json` | XP-Formeln und exaktes XP-Konto |
 | `resources.json` | Ressourcen-Modi, Leer-Erkennung, Startbedingungen |
+| `flight.json` | Flugphasen: Start, Stopp, Warnungen, Sinkphase, Fallhöhe |
+| `estimate.json` | Verbrauchsmessung und Restzeit |
+| `combat.json` | Kampfsperre |
 
 Zahlen werden mit Toleranz 1e-9 verglichen. 1 Tick = 0,05 s.

@@ -1,0 +1,26 @@
+{
+  "description": "Restzeit-Schaetzung. Verbrauch = Mittelwert der Kosten der letzten 'window' Ticks (oder weniger, solange noch nicht so viele da sind) * 20 Ticks/s. Hunger verfuegbar = 4 * (Saettigung + Hunger - Untergrenze) - Erschoepfung, aber 0, wenn Hunger <= Untergrenze. Restzeit: XP bzw. HUNGER = verfuegbar / Verbrauch; *_THEN_* = Summe beider; BOTH = Minimum. Verbrauch 0 = unendlich.",
+  "rates": [
+    { "name": "voll, schweben",          "window": 40, "samples": [[0.075, 40]],                "expect": 1.5 },
+    { "name": "halb voll",               "window": 40, "samples": [[0.075, 20]],                "expect": 1.5 },
+    { "name": "altes faellt heraus",     "window": 40, "samples": [[0.075, 40], [0.15, 40]],    "expect": 3.0 },
+    { "name": "gemischt im Fenster",     "window": 40, "samples": [[0.075, 20], [0.15, 20]],    "expect": 2.25 },
+    { "name": "keine Messwerte",         "window": 40, "samples": [],                           "expect": 0.0 }
+  ],
+  "hungerAvailable": [
+    { "food": 20, "saturation": 5.0, "exhaustion": 0.0, "floor": 6, "expect": 76.0 },
+    { "food": 20, "saturation": 0.0, "exhaustion": 2.0, "floor": 6, "expect": 54.0 },
+    { "food": 7,  "saturation": 0.0, "exhaustion": 0.0, "floor": 6, "expect": 4.0 },
+    { "food": 6,  "saturation": 3.0, "exhaustion": 0.0, "floor": 6, "expect": 0.0 },
+    { "food": 7,  "saturation": 0.0, "exhaustion": 3.9, "floor": 6, "expect": 0.1 }
+  ],
+  "remaining": [
+    { "mode": "XP",             "xp": 150.0, "hunger": 76.0, "xpRate": 1.5, "hungerRate": 0.3, "expect": 100.0 },
+    { "mode": "XP",             "xp": 150.0, "hunger": 76.0, "xpRate": 0.0, "hungerRate": 0.3, "expect": "Infinity" },
+    { "mode": "HUNGER",         "xp": 150.0, "hunger": 76.0, "xpRate": 1.5, "hungerRate": 0.3, "expect": 253.33333333333334 },
+    { "mode": "XP_THEN_HUNGER", "xp": 15.0,  "hunger": 76.0, "xpRate": 1.5, "hungerRate": 0.3, "expect": 263.33333333333334 },
+    { "mode": "HUNGER_THEN_XP", "xp": 15.0,  "hunger": 76.0, "xpRate": 1.5, "hungerRate": 0.3, "expect": 263.33333333333334 },
+    { "mode": "BOTH",           "xp": 150.0, "hunger": 76.0, "xpRate": 1.5, "hungerRate": 0.3, "expect": 100.0 },
+    { "mode": "BOTH",           "xp": 0.0,   "hunger": 76.0, "xpRate": 1.5, "hungerRate": 0.3, "expect": 0.0 }
+  ]
+}

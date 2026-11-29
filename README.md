@@ -16,7 +16,13 @@ rust/   Horizon-Mod (cargo), kommt in Phase 2
 
 Ein Branch `main`; Releases getrennt per Tag (`java-v1.0.0`, `rust-v1.0.0`).
 
-Status: M0 (Projekt-Setup) fertig. Build: `cd java && ./gradlew build` (Java 25), Client-Test: `./gradlew runClientGameTest`.
+Status: M1 (Kernlogik) fertig, 130 Tests gegen `spec/`.
+
+```bash
+cd java
+./gradlew build                                   # JUnit + Server-Gametests
+xvfb-run -a ./gradlew runClientGameTest           # Client-Gametest ohne Fenster
+```
 
 - [docs/PLAN.md](docs/PLAN.md): Konzept, Architektur, Meilensteine
 - [docs/FRAGEN.md](docs/FRAGEN.md): offene Entscheidungen

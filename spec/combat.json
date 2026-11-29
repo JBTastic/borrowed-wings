@@ -1,0 +1,12 @@
+{
+  "description": "Kampfsperre: nach Schaden durch ein Lebewesen 'lockTicks' Ticks lang kein Flug (Tick des Treffers zaehlt mit). Eigenes Angreifen sperrt nur mit attackLocks=true. Umweltschaden wird gar nicht erst gemeldet.",
+  "defaults": { "lockTicks": 100, "attackLocks": false },
+  "cases": [
+    { "name": "nie getroffen",                  "lockTicks": 100, "attackLocks": false, "damaged": [],   "attacked": [],   "checks": [[0, false], [1000, false]] },
+    { "name": "Treffer sperrt 100 Ticks",       "lockTicks": 100, "attackLocks": false, "damaged": [10], "attacked": [],   "checks": [[9, false], [10, true], [109, true], [110, false]] },
+    { "name": "neuer Treffer verlaengert",      "lockTicks": 100, "attackLocks": false, "damaged": [10, 60], "attacked": [], "checks": [[150, true], [159, true], [160, false]] },
+    { "name": "Angreifen sperrt standardmaessig nicht", "lockTicks": 100, "attackLocks": false, "damaged": [], "attacked": [10], "checks": [[10, false], [50, false]] },
+    { "name": "Angreifen sperrt, wenn aktiviert", "lockTicks": 100, "attackLocks": true, "damaged": [], "attacked": [10], "checks": [[10, true], [109, true], [110, false]] },
+    { "name": "Sperre 0 = aus",                 "lockTicks": 0,   "attackLocks": true,  "damaged": [10], "attacked": [10], "checks": [[10, false]] }
+  ]
+}
