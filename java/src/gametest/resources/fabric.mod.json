@@ -9,7 +9,8 @@
 			"io.github.jbtastic.borrowedwings.gametest.XpGameTest",
 			"io.github.jbtastic.borrowedwings.gametest.FlightGameTest",
 			"io.github.jbtastic.borrowedwings.gametest.RestrictionGameTest",
-			"io.github.jbtastic.borrowedwings.gametest.CommandGameTest"
+			"io.github.jbtastic.borrowedwings.gametest.CommandGameTest",
+			"io.github.jbtastic.borrowedwings.gametest.CommandDisplayGameTest"
 		],
 		"fabric-client-gametest": [
 			"io.github.jbtastic.borrowedwings.gametest.SmokeClientGameTest",

@@ -34,10 +34,24 @@ Ohne Mod auf dem Client kann man auf einem Server trotzdem fliegen, sieht aber k
 | Befehl | Wer | Wirkung |
 |---|---|---|
 | `/flight` | alle | eigener Status: Modus, Phase, Schwebezeit übrig |
+| `/borrowedwings mode` | OP | aktueller Modus, Standard und erlaubte Werte |
 | `/borrowedwings mode <XP\|HUNGER\|XP_THEN_HUNGER\|HUNGER_THEN_XP\|BOTH>` | OP | womit bezahlt wird |
-| `/borrowedwings cost <xp\|hunger> <perSecond\|perBlockHorizontal\|perBlockUp> <wert>` | OP | Kosten ändern |
+| `/borrowedwings cost` | OP | alle Kosten: aktuell und Standard, mit Einheiten |
+| `/borrowedwings cost xp [<feld>]` / `cost hunger [<feld>]` | OP | Kosten einer Ressource bzw. eines Felds anzeigen |
+| `/borrowedwings cost xp <feld> <xpPoints>` | OP | XP-Kosten setzen (in XP-Punkten) |
+| `/borrowedwings cost hunger <feld> <exhaustion>` | OP | Hunger-Kosten setzen (in Erschöpfung) |
 | `/borrowedwings ban <spieler>` / `unban <spieler>` | OP | Spieler darf nicht (mehr) fliegen |
+| `/borrowedwings bans` | OP | Liste der gesperrten Spieler |
 | `/borrowedwings reload` | OP | Config-Datei neu laden |
+
+Felder: `perSecond` (immer beim Fliegen, auch beim Schweben), `perBlockHorizontal` (pro Block
+seitwärts), `perBlockUp` (pro Block aufwärts; Sinken kostet nichts extra).
+
+Einheiten:
+- **XP-Punkte**: Erfahrungspunkte. Level 1 kostet 7 Punkte, höhere Level brauchen mehr
+  (Level 30 = 1395 Punkte insgesamt).
+- **Erschöpfung** (exhaustion), wie in Vanilla: **4,0 Erschöpfung = 1 Sättigungspunkt bzw. eine
+  halbe Hungerkeule**. Zum Vergleich: Sprinten kostet 0,1 Erschöpfung pro Block.
 
 Änderungen per Befehl werden sofort gespeichert.
 

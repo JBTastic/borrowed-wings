@@ -42,12 +42,16 @@ public final class FlightCommands {
 	private static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(Commands.literal("flight").executes(FlightCommands::status));
 
-		LiteralArgumentBuilder<CommandSourceStack> cost = Commands.literal("cost");
+		LiteralArgumentBuilder<CommandSourceStack> cost = Commands.literal("cost").executes(ctx -> showCosts(ctx, null));
 		for (ConfigEdits.Resource resource : ConfigEdits.Resource.values()) {
-			LiteralArgumentBuilder<CommandSourceStack> res = Commands.literal(resource.name().toLowerCase());
+			LiteralArgumentBuilder<CommandSourceStack> res = Commands.literal(resource.name().toLowerCase())
+					.executes(ctx -> showCosts(ctx, resource));
+			String unitArg = resource == ConfigEdits.Resource.XP ? "xpPoints" : "exhaustion";
 			for (ConfigEdits.CostField field : ConfigEdits.CostField.values()) {
-				res.then(Commands.literal(field.key).then(Commands.argument("value", DoubleArgumentType.doubleArg(0, 1000))
-						.executes(ctx -> setCost(ctx, resource, field))));
+				res.then(Commands.literal(field.key)
+						.executes(ctx -> showCost(ctx, resource, field))
+						.then(Commands.argument(unitArg, DoubleArgumentType.doubleArg(0, 1000))
+								.executes(ctx -> setCost(ctx, resource, field, DoubleArgumentType.getDouble(ctx, unitArg)))));
 			}
 			cost.then(res);
 		}
@@ -55,7 +59,8 @@ public final class FlightCommands {
 		dispatcher.register(Commands.literal("borrowedwings")
 				.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 				.then(Commands.literal("reload").executes(FlightCommands::reload))
-				.then(Commands.literal("mode").then(Commands.argument("mode", StringArgumentType.word())
+				.then(Commands.literal("mode").executes(FlightCommands::showMode)
+						.then(Commands.argument("mode", StringArgumentType.word())
 						.suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
 								Arrays.stream(ResourceMode.values()).map(Enum::name), builder))
 						.executes(FlightCommands::setMode)))
@@ -63,7 +68,8 @@ public final class FlightCommands {
 				.then(Commands.literal("ban").then(Commands.argument("player", EntityArgument.player())
 						.executes(ctx -> setBanned(ctx, true))))
 				.then(Commands.literal("unban").then(Commands.argument("player", EntityArgument.player())
-						.executes(ctx -> setBanned(ctx, false)))));
+						.executes(ctx -> setBanned(ctx, false))))
+				.then(Commands.literal("bans").executes(FlightCommands::showBans)));
 	}
 
 	private static int status(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
@@ -99,12 +105,106 @@ public final class FlightCommands {
 		return 1;
 	}
 
-	private static int setCost(CommandContext<CommandSourceStack> ctx, ConfigEdits.Resource resource,
+	private static Component fieldName(ConfigEdits.CostField field) {
+		return Component.translatableWithFallback("command.borrowed_wings.field." + field.key, switch (field) {
+			case PER_SECOND -> "per second";
+			case PER_BLOCK_HORIZONTAL -> "per block sideways";
+			case PER_BLOCK_UP -> "per block upwards";
+		});
+	}
+
+	/** Betrag mit Einheit, z. B. "2 XP points" oder "0.15 exhaustion (= 0.04 half drumsticks)". */
+	private static Component amount(CommandSourceStack source, ConfigEdits.Resource resource, double value) {
+		if (resource == ConfigEdits.Resource.XP) {
+			return Component.translatableWithFallback("command.borrowed_wings.unit.xp", "%s XP points",
+					Units.format(source, value));
+		}
+		return Component.translatableWithFallback("command.borrowed_wings.unit.exhaustion",
+				"%s exhaustion (= %s half drumsticks)", Units.format(source, value),
+				Units.format(source, value / Units.EXHAUSTION_PER_HALF_DRUMSTICK));
+	}
+
+	private static double value(ModConfig c, ConfigEdits.Resource resource, ConfigEdits.CostField field) {
+		var costs = resource == ConfigEdits.Resource.XP ? c.costs().xp() : c.costs().hunger();
+		return switch (field) {
+			case PER_SECOND -> costs.perSecond();
+			case PER_BLOCK_HORIZONTAL -> costs.perBlockHorizontal();
+			case PER_BLOCK_UP -> costs.perBlockUp();
+		};
+	}
+
+	private static Component header(ConfigEdits.Resource resource) {
+		return resource == ConfigEdits.Resource.XP
+				? Component.translatableWithFallback("command.borrowed_wings.cost_header.xp",
+						"XP costs (experience points; level 1 = 7 points, higher levels need more):")
+				: Component.translatableWithFallback("command.borrowed_wings.cost_header.hunger",
+						"Hunger costs (exhaustion like vanilla: 4.0 = 1 saturation point or half a drumstick; sprinting costs 0.1 per block):");
+	}
+
+	private static Component line(CommandSourceStack source, ConfigEdits.Resource resource, ConfigEdits.CostField field) {
+		return Component.translatableWithFallback("command.borrowed_wings.cost_line", "  %s: %s (default %s)",
+				fieldName(field), amount(source, resource, value(ConfigManager.get(), resource, field)),
+				amount(source, resource, value(ModConfig.DEFAULT, resource, field)));
+	}
+
+	/** Ohne Wert: aktuelle Kosten + Standard, fuer eine oder beide Ressourcen. */
+	private static int showCosts(CommandContext<CommandSourceStack> ctx, ConfigEdits.Resource only) {
+		CommandSourceStack source = ctx.getSource();
+		for (ConfigEdits.Resource resource : ConfigEdits.Resource.values()) {
+			if (only != null && resource != only) {
+				continue;
+			}
+			source.sendSuccess(() -> header(resource), false);
+			for (ConfigEdits.CostField field : ConfigEdits.CostField.values()) {
+				source.sendSuccess(() -> line(source, resource, field), false);
+			}
+		}
+		source.sendSuccess(() -> Component.translatableWithFallback("command.borrowed_wings.cost_usage",
+				"Change: /borrowedwings cost xp <field> <xpPoints> or /borrowedwings cost hunger <field> <exhaustion>"), false);
+		return 1;
+	}
+
+	private static int showCost(CommandContext<CommandSourceStack> ctx, ConfigEdits.Resource resource,
 			ConfigEdits.CostField field) {
-		double value = DoubleArgumentType.getDouble(ctx, "value");
+		CommandSourceStack source = ctx.getSource();
+		source.sendSuccess(() -> header(resource), false);
+		source.sendSuccess(() -> line(source, resource, field), false);
+		return 1;
+	}
+
+	private static int setCost(CommandContext<CommandSourceStack> ctx, ConfigEdits.Resource resource,
+			ConfigEdits.CostField field, double value) {
 		ConfigManager.set(ConfigEdits.withCost(ConfigManager.get(), resource, field, value));
-		ctx.getSource().sendSuccess(() -> Component.translatableWithFallback("command.borrowed_wings.cost_set",
-				"Cost %s.%s set to %s", resource.name().toLowerCase(), field.key, value), true);
+		CommandSourceStack source = ctx.getSource();
+		String key = "command.borrowed_wings.cost_set." + resource.name().toLowerCase();
+		String fallback = resource == ConfigEdits.Resource.XP ? "XP cost %s: %s" : "Hunger cost %s: %s";
+		source.sendSuccess(() -> Component.translatableWithFallback(key, fallback, fieldName(field),
+				amount(source, resource, value)), true);
+		return 1;
+	}
+
+	private static int showMode(CommandContext<CommandSourceStack> ctx) {
+		String allowed = String.join(", ", Arrays.stream(ResourceMode.values()).map(Enum::name).toList());
+		ctx.getSource().sendSuccess(() -> Component.translatableWithFallback("command.borrowed_wings.mode_show",
+				"Mode: %s (default %s). Allowed: %s", ConfigManager.get().mode().name(),
+				ModConfig.DEFAULT.mode().name(), allowed), false);
+		return 1;
+	}
+
+	private static int showBans(CommandContext<CommandSourceStack> ctx) {
+		List<java.util.UUID> banned = ConfigManager.get().bannedPlayers();
+		if (banned.isEmpty()) {
+			ctx.getSource().sendSuccess(() -> Component.translatableWithFallback("command.borrowed_wings.bans_none",
+					"Nobody is banned from flying"), false);
+			return 1;
+		}
+		var players = ctx.getSource().getServer().getPlayerList();
+		String names = String.join(", ", banned.stream().map(id -> {
+			ServerPlayer online = players.getPlayer(id);
+			return online != null ? online.getGameProfile().name() : id.toString();
+		}).toList());
+		ctx.getSource().sendSuccess(() -> Component.translatableWithFallback("command.borrowed_wings.bans_list",
+				"Banned from flying: %s", names), false);
 		return 1;
 	}
 
