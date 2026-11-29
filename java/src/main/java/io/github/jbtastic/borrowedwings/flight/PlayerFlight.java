@@ -8,6 +8,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** Laufzeit-Zustand eines Spielers (nicht gespeichert; wird beim Einloggen neu angelegt). */
 final class PlayerFlight {
+	final FlightSettings settings;
 	final FlightSession session;
 	final CombatLock combat;
 	final RateEstimator xpRate;
@@ -17,6 +18,7 @@ final class PlayerFlight {
 	boolean sinkEffectApplied;
 
 	PlayerFlight(FlightSettings settings) {
+		this.settings = settings;
 		session = new FlightSession(settings.rules());
 		combat = new CombatLock(settings.combatLockTicks(), settings.attackLocks());
 		xpRate = new RateEstimator(settings.rateWindowTicks());

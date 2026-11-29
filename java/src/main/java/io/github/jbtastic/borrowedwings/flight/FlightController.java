@@ -20,6 +20,7 @@ import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -63,6 +64,14 @@ public final class FlightController {
 		return settings;
 	}
 
+	/**
+	 * Eigene Einstellungen fuer einen Spieler (fuer Gametests, die verschiedene Einstellungen
+	 * parallel pruefen). Gilt bis zum Ausloggen.
+	 */
+	public static void useSettings(ServerPlayer player, FlightSettings playerSettings) {
+		STATE.put(player.getUUID(), new PlayerFlight(playerSettings));
+	}
+
 	private static PlayerFlight state(ServerPlayer player) {
 		return STATE.computeIfAbsent(player.getUUID(), id -> new PlayerFlight(settings));
 	}
@@ -79,6 +88,7 @@ public final class FlightController {
 	}
 
 	private static void tickPlayer(ServerPlayer player, PlayerFlight f) {
+		FlightSettings settings = f.settings;
 		Abilities abilities = player.getAbilities();
 		FoodData food = player.getFoodData();
 
@@ -108,7 +118,9 @@ public final class FlightController {
 		double hungerCost = CostModel.cost(settings.costs().hunger(), SECONDS_PER_TICK, horizontal, dy);
 		Charge plan = Resources.plan(settings.mode(), xp, food.getFoodLevel(), settings.limits(), xpCost, hungerCost);
 		boolean canStart = Resources.canStart(settings.mode(), xp, food.getFoodLevel(), settings.limits());
-		boolean restricted = player.isInWater() || player.isInLava() || player.isPassenger()
+		boolean restricted = (settings.blockInWater() && Restrictions.inFluid(player, FluidTags.WATER))
+				|| (settings.blockInLava() && Restrictions.inFluid(player, FluidTags.LAVA))
+				|| (settings.blockWhileRiding() && player.isPassenger())
 				|| f.combat.isLocked(tick);
 
 		double hungerAvailable = Remaining.hungerAvailable(food.getFoodLevel(), food.getSaturationLevel(),
@@ -166,7 +178,7 @@ public final class FlightController {
 			case WARN_FIRST, WARN_SECOND -> player.sendOverlayMessage(Component.translatableWithFallback(
 					"message.borrowed_wings.warn", "Flight ends in %s s", (int) Math.ceil(remaining)));
 			case SINKING_STARTED -> {
-				player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, settings.rules().sinkTicks() + 5, 0,
+				player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, f.settings.rules().sinkTicks() + 5, 0,
 						false, false, true));
 				f.sinkEffectApplied = true;
 				player.sendOverlayMessage(Component.translatableWithFallback("message.borrowed_wings.sinking",
