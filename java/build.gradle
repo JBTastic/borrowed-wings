@@ -45,6 +45,10 @@ dependencies {
 	compileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
 	localRuntime "com.terraformersmc:modmenu:${project.modmenu_version}"
 
+	// Fuer den Test der fertigen Jar (runProductionClientGameTest)
+	productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	productionRuntimeMods "dev.isxander:yet-another-config-lib:${project.yacl_version}"
+
 	// core als Jar-in-Jar mitliefern
 	implementation project(':core')
 	include project(':core')
@@ -74,4 +78,10 @@ jar {
 	from(rootProject.file("../LICENSE")) {
 		rename { "${it}_borrowed-wings" }
 	}
+}
+
+// Client-Gametests mit der fertigen Jar statt der Entwicklungsumgebung (prueft Jar-in-Jar und Abhaengigkeiten)
+tasks.register("runProductionClientGameTest", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+	jvmArgs.add("-Dfabric.client.gametest")
+	useXVFB = true
 }
