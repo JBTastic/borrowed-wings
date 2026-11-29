@@ -7,5 +7,6 @@ Neue Fälle kommen zuerst hierher (Test-Driven Development).
 | Datei | Inhalt |
 |---|---|
 | `costs.json` | Standardkosten und Kostenrechnung pro Tick |
+| `xp.json` | XP-Formeln und exaktes XP-Konto |
 
 Zahlen werden mit Toleranz 1e-9 verglichen. 1 Tick = 0,05 s.

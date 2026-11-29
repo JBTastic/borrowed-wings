@@ -37,4 +37,23 @@ public final class XpMath {
 		// 4.5 L^2 - 162.5 L + 2220
 		return (9 * l * l - 325 * l + 4440) / 2;
 	}
+
+	/** Level fuer eine Gesamtpunktzahl. */
+	public static int levelForTotalPoints(long total) {
+		if (total < 0) {
+			throw new IllegalArgumentException("total < 0: " + total);
+		}
+		int level = 0;
+		long reached = 0;
+		while (reached + pointsForNextLevel(level) <= total) {
+			reached += pointsForNextLevel(level);
+			level++;
+		}
+		return level;
+	}
+
+	/** Punkte innerhalb des aktuellen Levels fuer eine Gesamtpunktzahl. */
+	public static long pointsIntoLevel(long total) {
+		return total - totalPointsForLevel(levelForTotalPoints(total));
+	}
 }
