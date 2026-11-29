@@ -1,0 +1,14 @@
+{
+	"required": true,
+	"package": "io.github.jbtastic.borrowedwings.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"FoodDataAccessor"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

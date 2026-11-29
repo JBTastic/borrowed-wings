@@ -1,2 +1,4 @@
 {
+	"message.borrowed_wings.warn": "Flight ends in %s s",
+	"message.borrowed_wings.sinking": "Your wings give out!"
 }

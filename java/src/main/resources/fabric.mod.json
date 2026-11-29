@@ -14,6 +14,7 @@
 		"main": ["io.github.jbtastic.borrowedwings.BorrowedWings"],
 		"client": ["io.github.jbtastic.borrowedwings.client.BorrowedWingsClient"]
 	},
+	"mixins": ["borrowed_wings.mixins.json"],
 	"depends": {
 		"fabricloader": ">=0.20.1",
 		"minecraft": "~26.3",

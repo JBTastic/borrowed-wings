@@ -5,7 +5,10 @@
 	"name": "Borrowed Wings Tests",
 	"environment": "*",
 	"entrypoints": {
-		"fabric-gametest": ["io.github.jbtastic.borrowedwings.gametest.XpGameTest"],
+		"fabric-gametest": [
+			"io.github.jbtastic.borrowedwings.gametest.XpGameTest",
+			"io.github.jbtastic.borrowedwings.gametest.FlightGameTest"
+		],
 		"fabric-client-gametest": ["io.github.jbtastic.borrowedwings.gametest.SmokeClientGameTest"]
 	}
 }

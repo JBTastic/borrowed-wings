@@ -16,7 +16,7 @@ rust/   Horizon-Mod (cargo), kommt in Phase 2
 
 Ein Branch `main`; Releases getrennt per Tag (`java-v1.0.0`, `rust-v1.0.0`).
 
-Status: M1 (Kernlogik) fertig, 130 Tests gegen `spec/`.
+Status: M2 fertig: Flug funktioniert serverseitig (XP-Modus, Standardwerte). 130 JUnit-Tests gegen `spec/`, 13 Gametests.
 
 ```bash
 cd java
