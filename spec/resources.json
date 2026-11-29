@@ -1,0 +1,41 @@
+{
+  "description": "Welche Ressource wird belastet? XP gilt als verfuegbar bei > 0 Punkten, Hunger bei Hungerwert > foodFloor. Start nur mit Mindestwerten. BOTH belastet beide gleichzeitig und ist leer, sobald eine fehlt.",
+  "defaults": { "minStartXpPoints": 7, "minStartFood": 8, "foodFloor": 6 },
+  "plan": [
+    { "mode": "XP",             "xp": 100, "food": 20, "expect": { "xp": 0.1, "hunger": 0.0,  "empty": false } },
+    { "mode": "XP",             "xp": 0,   "food": 20, "expect": { "xp": 0.0, "hunger": 0.0,  "empty": true } },
+    { "mode": "HUNGER",         "xp": 0,   "food": 20, "expect": { "xp": 0.0, "hunger": 0.05, "empty": false } },
+    { "mode": "HUNGER",         "xp": 100, "food": 7,  "expect": { "xp": 0.0, "hunger": 0.05, "empty": false } },
+    { "mode": "HUNGER",         "xp": 100, "food": 6,  "expect": { "xp": 0.0, "hunger": 0.0,  "empty": true } },
+    { "mode": "XP_THEN_HUNGER", "xp": 100, "food": 20, "expect": { "xp": 0.1, "hunger": 0.0,  "empty": false } },
+    { "mode": "XP_THEN_HUNGER", "xp": 0,   "food": 20, "expect": { "xp": 0.0, "hunger": 0.05, "empty": false } },
+    { "mode": "XP_THEN_HUNGER", "xp": 0,   "food": 6,  "expect": { "xp": 0.0, "hunger": 0.0,  "empty": true } },
+    { "mode": "HUNGER_THEN_XP", "xp": 100, "food": 20, "expect": { "xp": 0.0, "hunger": 0.05, "empty": false } },
+    { "mode": "HUNGER_THEN_XP", "xp": 100, "food": 6,  "expect": { "xp": 0.1, "hunger": 0.0,  "empty": false } },
+    { "mode": "HUNGER_THEN_XP", "xp": 0,   "food": 6,  "expect": { "xp": 0.0, "hunger": 0.0,  "empty": true } },
+    { "mode": "BOTH",           "xp": 100, "food": 20, "expect": { "xp": 0.1, "hunger": 0.05, "empty": false } },
+    { "mode": "BOTH",           "xp": 0,   "food": 20, "expect": { "xp": 0.0, "hunger": 0.0,  "empty": true } },
+    { "mode": "BOTH",           "xp": 100, "food": 6,  "expect": { "xp": 0.0, "hunger": 0.0,  "empty": true } }
+  ],
+  "planCosts": { "xp": 0.1, "hunger": 0.05 },
+  "canStart": [
+    { "mode": "XP",             "xp": 7,  "food": 0,  "expect": true },
+    { "mode": "XP",             "xp": 6,  "food": 20, "expect": false },
+    { "mode": "HUNGER",         "xp": 0,  "food": 8,  "expect": true },
+    { "mode": "HUNGER",         "xp": 99, "food": 7,  "expect": false },
+    { "mode": "XP_THEN_HUNGER", "xp": 0,  "food": 8,  "expect": true },
+    { "mode": "XP_THEN_HUNGER", "xp": 7,  "food": 0,  "expect": true },
+    { "mode": "XP_THEN_HUNGER", "xp": 6,  "food": 7,  "expect": false },
+    { "mode": "HUNGER_THEN_XP", "xp": 7,  "food": 0,  "expect": true },
+    { "mode": "HUNGER_THEN_XP", "xp": 6,  "food": 7,  "expect": false },
+    { "mode": "BOTH",           "xp": 7,  "food": 8,  "expect": true },
+    { "mode": "BOTH",           "xp": 7,  "food": 7,  "expect": false },
+    { "mode": "BOTH",           "xp": 6,  "food": 20, "expect": false }
+  ],
+  "invalidLimits": [
+    { "name": "Startwert Hunger nicht ueber Untergrenze", "minStartXpPoints": 7, "minStartFood": 6,  "foodFloor": 6 },
+    { "name": "Untergrenze negativ",                     "minStartXpPoints": 7, "minStartFood": 8,  "foodFloor": -1 },
+    { "name": "Starthunger ueber 20",                    "minStartXpPoints": 7, "minStartFood": 21, "foodFloor": 6 },
+    { "name": "Start-XP 0",                              "minStartXpPoints": 0, "minStartFood": 8,  "foodFloor": 6 }
+  ]
+}
