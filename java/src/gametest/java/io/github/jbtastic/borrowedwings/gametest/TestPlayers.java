@@ -34,8 +34,21 @@ final class TestPlayers {
 		Connection connection = new Connection(PacketFlow.SERVERBOUND);
 		new EmbeddedChannel(connection);
 		server.getPlayerList().placeNewPlayer(connection, player, cookie);
+		// Ein echter Client bestaetigt das Laden der Welt; bis dahin ist der Spieler unverwundbar.
+		player.hasChangedDimension();
+		markClientLoaded(player);
 		player.setGameMode(GameType.SURVIVAL);
 		return player;
+	}
+
+	private static void markClientLoaded(ServerPlayer player) {
+		try {
+			var method = player.connection.getClass().getDeclaredMethod("markClientLoaded");
+			method.setAccessible(true);
+			method.invoke(player.connection);
+		} catch (ReflectiveOperationException e) {
+			throw new IllegalStateException("markClientLoaded nicht gefunden", e);
+		}
 	}
 
 	static void setTotalXp(ServerPlayer player, long total) {

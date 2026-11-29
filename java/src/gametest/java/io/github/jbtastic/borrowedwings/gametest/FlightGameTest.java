@@ -133,6 +133,39 @@ public class FlightGameTest {
 		});
 	}
 
+	/**
+	 * Wer fliegen DARF, aber gerade nicht fliegt, bekommt normalen Fallschaden. (Vanilla ueberspringt
+	 * Fallschaden, sobald mayfly gesetzt ist; das ist die Kreativ-Regel und darf hier nicht gelten.)
+	 */
+	@GameTest
+	public void fallDamageWhenAllowedButNotFlying(GameTestHelper helper) {
+		ServerPlayer player = TestPlayers.survival(helper);
+		TestPlayers.setTotalXp(player, 1395);
+		helper.runAfterDelay(3, () -> {
+			check(helper, player.getAbilities().mayfly, "darf fliegen");
+			check(helper, !player.getAbilities().flying, "fliegt nicht");
+			player.setHealth(20f);
+			boolean applied = player.causeFallDamage(10.0, 1.0f, player.damageSources().fall());
+			check(helper, applied && player.getHealth() < 20f, "Fallschaden kommt an, Leben: " + player.getHealth());
+			helper.succeed();
+		});
+	}
+
+	/** Im Flug gibt es keinen Fallschaden. */
+	@GameTest
+	public void noFallDamageWhileFlying(GameTestHelper helper) {
+		ServerPlayer player = TestPlayers.survival(helper);
+		TestPlayers.setTotalXp(player, 1395);
+		player.getAbilities().flying = true;
+		helper.runAfterDelay(3, () -> {
+			check(helper, player.getAbilities().flying, "fliegt");
+			player.setHealth(20f);
+			player.causeFallDamage(10.0, 1.0f, player.damageSources().fall());
+			helper.assertValueEqual(player.getHealth(), 20f, "Leben im Flug");
+			helper.succeed();
+		});
+	}
+
 	/** Treffer durch einen Mob sperrt den Flug 5 s (100 Ticks). */
 	@GameTest(maxTicks = 200)
 	public void mobDamageLocksFlight(GameTestHelper helper) {
