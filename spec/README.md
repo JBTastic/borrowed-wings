@@ -12,5 +12,6 @@ Neue Fälle kommen zuerst hierher (Test-Driven Development).
 | `flight.json` | Flugphasen: Start, Stopp, Warnungen, Sinkphase, Fallhöhe |
 | `estimate.json` | Verbrauchsmessung und Restzeit |
 | `combat.json` | Kampfsperre |
+| `config.json` | Config-Datei: Standardwerte, Fehlerbehandlung |
 
 Zahlen werden mit Toleranz 1e-9 verglichen. 1 Tick = 0,05 s.

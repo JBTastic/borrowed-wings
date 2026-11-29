@@ -1,0 +1,39 @@
+{
+  "description": "Config-Datei (JSON). Fehlende Felder = Standardwert. Ungueltige Werte fallen auf den Standard zurueck und erzeugen je eine Warnung; bei ungueltigen Kombinationen (z. B. zweite Warnung > erste) faellt die ganze Gruppe zurueck. Unbekannte Felder werden ignoriert. 'expect' prueft Pfade im wieder geschriebenen JSON.",
+  "defaults": {
+    "mode": "XP",
+    "costs": {
+      "xp":     { "perSecond": 1.5, "perBlockHorizontal": 0.15, "perBlockUp": 0.25 },
+      "hunger": { "perSecond": 0.3, "perBlockHorizontal": 0.1,  "perBlockUp": 0.15 }
+    },
+    "limits": { "minStartXpPoints": 7, "minStartFood": 8, "foodFloor": 6 },
+    "warnings": { "firstSeconds": 10.0, "secondSeconds": 5.0 },
+    "sinkSeconds": 3.0,
+    "combat": { "lockSeconds": 5.0, "attackLocks": false },
+    "restrictions": { "water": true, "lava": true, "riding": true },
+    "bannedPlayers": [],
+    "hud": { "enabled": true }
+  },
+  "cases": [
+    { "name": "leere Datei = Standard", "json": "{}", "warnings": 0, "expect": { "mode": "XP", "costs.xp.perSecond": 1.5, "hud.enabled": true } },
+    { "name": "nur Modus gesetzt", "json": "{\"mode\": \"HUNGER\"}", "warnings": 0, "expect": { "mode": "HUNGER", "costs.hunger.perSecond": 0.3 } },
+    { "name": "einzelner Kostenwert", "json": "{\"costs\": {\"xp\": {\"perSecond\": 2.0}}}", "warnings": 0, "expect": { "costs.xp.perSecond": 2.0, "costs.xp.perBlockHorizontal": 0.15, "costs.hunger.perSecond": 0.3 } },
+    { "name": "unbekannter Modus", "json": "{\"mode\": \"ROCKET\"}", "warnings": 1, "expect": { "mode": "XP" } },
+    { "name": "Modus falscher Typ", "json": "{\"mode\": 5}", "warnings": 1, "expect": { "mode": "XP" } },
+    { "name": "negative Kosten", "json": "{\"costs\": {\"hunger\": {\"perBlockUp\": -1}}}", "warnings": 1, "expect": { "costs.hunger.perBlockUp": 0.15 } },
+    { "name": "Hunger-Grenzen widerspruechlich", "json": "{\"limits\": {\"minStartFood\": 5, \"foodFloor\": 6}}", "warnings": 1, "expect": { "limits.minStartFood": 8, "limits.foodFloor": 6 } },
+    { "name": "Start-XP angepasst", "json": "{\"limits\": {\"minStartXpPoints\": 30}}", "warnings": 0, "expect": { "limits.minStartXpPoints": 30, "limits.minStartFood": 8 } },
+    { "name": "Warnungen vertauscht", "json": "{\"warnings\": {\"firstSeconds\": 3, \"secondSeconds\": 8}}", "warnings": 1, "expect": { "warnings.firstSeconds": 10.0, "warnings.secondSeconds": 5.0 } },
+    { "name": "Sinkdauer 0 erlaubt", "json": "{\"sinkSeconds\": 0}", "warnings": 0, "expect": { "sinkSeconds": 0.0 } },
+    { "name": "Sinkdauer negativ", "json": "{\"sinkSeconds\": -2}", "warnings": 1, "expect": { "sinkSeconds": 3.0 } },
+    { "name": "Kampf und Einschraenkungen", "json": "{\"combat\": {\"lockSeconds\": 0, \"attackLocks\": true}, \"restrictions\": {\"water\": false}}", "warnings": 0, "expect": { "combat.lockSeconds": 0.0, "combat.attackLocks": true, "restrictions.water": false, "restrictions.lava": true } },
+    { "name": "Bool falscher Typ", "json": "{\"restrictions\": {\"lava\": \"ja\"}}", "warnings": 1, "expect": { "restrictions.lava": true } },
+    { "name": "Gesperrte Spieler", "json": "{\"bannedPlayers\": [\"0f6c1b4e-7b5e-4b2c-9a0e-3d1f2a4b5c6d\", \"kein-uuid\"]}", "warnings": 1, "expect": { "bannedPlayers": ["0f6c1b4e-7b5e-4b2c-9a0e-3d1f2a4b5c6d"] } },
+    { "name": "kaputtes JSON", "json": "{ \"mode\": ", "warnings": 1, "expect": { "mode": "XP", "sinkSeconds": 3.0 } },
+    { "name": "unbekannte Felder egal", "json": "{\"rocketBoost\": 9000}", "warnings": 0, "expect": { "mode": "XP" } }
+  ],
+  "derived": [
+    { "name": "Standard",         "json": "{}", "sinkTicks": 60, "combatLockTicks": 100 },
+    { "name": "Sekunden runden",  "json": "{\"sinkSeconds\": 1.52, \"combat\": {\"lockSeconds\": 2.49}}", "sinkTicks": 30, "combatLockTicks": 50 }
+  ]
+}
