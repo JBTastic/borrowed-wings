@@ -52,6 +52,11 @@ public final class XpAccount {
 		return pending;
 	}
 
+	/** Punkte minus angesammelter Bruchteil. */
+	public double available() {
+		return points - pending;
+	}
+
 	public boolean isEmpty() {
 		return points == 0;
 	}

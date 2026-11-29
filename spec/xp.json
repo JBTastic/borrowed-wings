@@ -1,44 +1,310 @@
 {
-  "description": "XP wird exakt als ganzzahlige Punktzahl gefuehrt (Vanilla rechnet den Fortschritt als float und rundet falsch). Kosten-Bruchteile werden gesammelt; faellig sind nur ganze Punkte.",
+  "description": "XP wird exakt als ganzzahlige Punktzahl gefuehrt (Vanilla rechnet den Fortschritt als float und rundet falsch). Kosten-Bruchteile werden gesammelt; faellig sind nur ganze Punkte. 'available' = Punkte minus angesammelter Bruchteil (fuer eine gleichmaessige Restzeit).",
   "pointsForNextLevel": [
-    { "level": 0, "expect": 7 }, { "level": 14, "expect": 35 }, { "level": 15, "expect": 37 },
-    { "level": 16, "expect": 42 }, { "level": 29, "expect": 107 }, { "level": 30, "expect": 112 },
-    { "level": 31, "expect": 121 }
+    {
+      "level": 0,
+      "expect": 7
+    },
+    {
+      "level": 14,
+      "expect": 35
+    },
+    {
+      "level": 15,
+      "expect": 37
+    },
+    {
+      "level": 16,
+      "expect": 42
+    },
+    {
+      "level": 29,
+      "expect": 107
+    },
+    {
+      "level": 30,
+      "expect": 112
+    },
+    {
+      "level": 31,
+      "expect": 121
+    }
   ],
   "totalPointsForLevel": [
-    { "level": 0, "expect": 0 }, { "level": 1, "expect": 7 }, { "level": 10, "expect": 160 },
-    { "level": 16, "expect": 352 }, { "level": 17, "expect": 394 }, { "level": 30, "expect": 1395 },
-    { "level": 31, "expect": 1507 }, { "level": 32, "expect": 1628 }, { "level": 50, "expect": 5345 }
+    {
+      "level": 0,
+      "expect": 0
+    },
+    {
+      "level": 1,
+      "expect": 7
+    },
+    {
+      "level": 10,
+      "expect": 160
+    },
+    {
+      "level": 16,
+      "expect": 352
+    },
+    {
+      "level": 17,
+      "expect": 394
+    },
+    {
+      "level": 30,
+      "expect": 1395
+    },
+    {
+      "level": 31,
+      "expect": 1507
+    },
+    {
+      "level": 32,
+      "expect": 1628
+    },
+    {
+      "level": 50,
+      "expect": 5345
+    }
   ],
   "levelForTotalPoints": [
-    { "total": 0,    "level": 0,  "intoLevel": 0 },
-    { "total": 6,    "level": 0,  "intoLevel": 6 },
-    { "total": 7,    "level": 1,  "intoLevel": 0 },
-    { "total": 159,  "level": 9,  "intoLevel": 24 },
-    { "total": 160,  "level": 10, "intoLevel": 0 },
-    { "total": 393,  "level": 16, "intoLevel": 41 },
-    { "total": 394,  "level": 17, "intoLevel": 0 },
-    { "total": 1394, "level": 29, "intoLevel": 106 },
-    { "total": 1395, "level": 30, "intoLevel": 0 },
-    { "total": 5345, "level": 50, "intoLevel": 0 },
-    { "total": 5400, "level": 50, "intoLevel": 55 }
+    {
+      "total": 0,
+      "level": 0,
+      "intoLevel": 0
+    },
+    {
+      "total": 6,
+      "level": 0,
+      "intoLevel": 6
+    },
+    {
+      "total": 7,
+      "level": 1,
+      "intoLevel": 0
+    },
+    {
+      "total": 159,
+      "level": 9,
+      "intoLevel": 24
+    },
+    {
+      "total": 160,
+      "level": 10,
+      "intoLevel": 0
+    },
+    {
+      "total": 393,
+      "level": 16,
+      "intoLevel": 41
+    },
+    {
+      "total": 394,
+      "level": 17,
+      "intoLevel": 0
+    },
+    {
+      "total": 1394,
+      "level": 29,
+      "intoLevel": 106
+    },
+    {
+      "total": 1395,
+      "level": 30,
+      "intoLevel": 0
+    },
+    {
+      "total": 5345,
+      "level": 50,
+      "intoLevel": 0
+    },
+    {
+      "total": 5400,
+      "level": 50,
+      "intoLevel": 55
+    }
   ],
   "accounts": [
-    { "name": "20 Ticks schweben = 1,5 Punkte",          "start": 100,  "charges": [[0.075, 20]], "points": 99,   "fraction": 0.5, "lastPaid": true,  "empty": false },
-    { "name": "10 x 0,1 ergibt genau 1 Punkt (float!)",  "start": 100,  "charges": [[0.1, 10]],   "points": 99,   "fraction": 0.0, "lastPaid": true,  "empty": false },
-    { "name": "Bruchteile bleiben erhalten",             "start": 100,  "charges": [[2.5, 1]],    "points": 98,   "fraction": 0.5, "lastPaid": true,  "empty": false },
-    { "name": "Zweimal 2,5 = 5",                         "start": 100,  "charges": [[2.5, 2]],    "points": 95,   "fraction": 0.0, "lastPaid": true,  "empty": false },
-    { "name": "Level 50, 20 s schweben",                 "start": 5345, "charges": [[0.075, 400]],"points": 5315, "fraction": 0.0, "lastPaid": true,  "empty": false },
-    { "name": "Letzter Punkt wird bezahlt, dann leer",   "start": 1,    "charges": [[1.0, 1]],    "points": 0,    "fraction": 0.0, "lastPaid": true,  "empty": true },
-    { "name": "Nicht genug Punkte",                      "start": 1,    "charges": [[2.0, 1]],    "points": 0,    "fraction": 0.0, "lastPaid": false, "empty": true },
-    { "name": "Leeres Konto kann nichts zahlen",         "start": 0,    "charges": [[0.01, 1]],   "points": 0,    "fraction": 0.0, "lastPaid": false, "empty": true },
-    { "name": "Kosten 0 sind immer bezahlt",             "start": 0,    "charges": [[0.0, 1]],    "points": 0,    "fraction": 0.0, "lastPaid": true,  "empty": true },
-    { "name": "Bruchteil ohne ganzen Punkt",             "start": 1,    "charges": [[0.4, 1]],    "points": 1,    "fraction": 0.4, "lastPaid": true,  "empty": false }
+    {
+      "name": "20 Ticks schweben = 1,5 Punkte",
+      "start": 100,
+      "charges": [
+        [
+          0.075,
+          20
+        ]
+      ],
+      "points": 99,
+      "fraction": 0.5,
+      "lastPaid": true,
+      "empty": false,
+      "available": 98.5
+    },
+    {
+      "name": "10 x 0,1 ergibt genau 1 Punkt (float!)",
+      "start": 100,
+      "charges": [
+        [
+          0.1,
+          10
+        ]
+      ],
+      "points": 99,
+      "fraction": 0.0,
+      "lastPaid": true,
+      "empty": false,
+      "available": 99.0
+    },
+    {
+      "name": "Bruchteile bleiben erhalten",
+      "start": 100,
+      "charges": [
+        [
+          2.5,
+          1
+        ]
+      ],
+      "points": 98,
+      "fraction": 0.5,
+      "lastPaid": true,
+      "empty": false,
+      "available": 97.5
+    },
+    {
+      "name": "Zweimal 2,5 = 5",
+      "start": 100,
+      "charges": [
+        [
+          2.5,
+          2
+        ]
+      ],
+      "points": 95,
+      "fraction": 0.0,
+      "lastPaid": true,
+      "empty": false,
+      "available": 95.0
+    },
+    {
+      "name": "Level 50, 20 s schweben",
+      "start": 5345,
+      "charges": [
+        [
+          0.075,
+          400
+        ]
+      ],
+      "points": 5315,
+      "fraction": 0.0,
+      "lastPaid": true,
+      "empty": false,
+      "available": 5315.0
+    },
+    {
+      "name": "Letzter Punkt wird bezahlt, dann leer",
+      "start": 1,
+      "charges": [
+        [
+          1.0,
+          1
+        ]
+      ],
+      "points": 0,
+      "fraction": 0.0,
+      "lastPaid": true,
+      "empty": true,
+      "available": 0.0
+    },
+    {
+      "name": "Nicht genug Punkte",
+      "start": 1,
+      "charges": [
+        [
+          2.0,
+          1
+        ]
+      ],
+      "points": 0,
+      "fraction": 0.0,
+      "lastPaid": false,
+      "empty": true,
+      "available": 0.0
+    },
+    {
+      "name": "Leeres Konto kann nichts zahlen",
+      "start": 0,
+      "charges": [
+        [
+          0.01,
+          1
+        ]
+      ],
+      "points": 0,
+      "fraction": 0.0,
+      "lastPaid": false,
+      "empty": true,
+      "available": 0.0
+    },
+    {
+      "name": "Kosten 0 sind immer bezahlt",
+      "start": 0,
+      "charges": [
+        [
+          0.0,
+          1
+        ]
+      ],
+      "points": 0,
+      "fraction": 0.0,
+      "lastPaid": true,
+      "empty": true,
+      "available": 0.0
+    },
+    {
+      "name": "Bruchteil ohne ganzen Punkt",
+      "start": 1,
+      "charges": [
+        [
+          0.4,
+          1
+        ]
+      ],
+      "points": 1,
+      "fraction": 0.4,
+      "lastPaid": true,
+      "empty": false,
+      "available": 0.6
+    }
   ],
   "invalidAccounts": [
-    { "name": "negativer Startwert", "start": -1, "charges": [] },
-    { "name": "negative Kosten",     "start": 10, "charges": [[-0.5, 1]] },
-    { "name": "NaN-Kosten",          "start": 10, "charges": [["NaN", 1]] }
+    {
+      "name": "negativer Startwert",
+      "start": -1,
+      "charges": []
+    },
+    {
+      "name": "negative Kosten",
+      "start": 10,
+      "charges": [
+        [
+          -0.5,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "NaN-Kosten",
+      "start": 10,
+      "charges": [
+        [
+          "NaN",
+          1
+        ]
+      ]
+    }
   ],
-  "invalidLevels": [-1]
+  "invalidLevels": [
+    -1
+  ]
 }

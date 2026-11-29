@@ -41,6 +41,7 @@ public final class FlightController {
 	/** Groessere Spruenge pro Tick sind Teleports und kosten nichts. */
 	private static final double TELEPORT_DISTANCE = 20.0;
 	private static final int STATUS_INTERVAL_TICKS = 10;
+	private static final int START_TICKS_IGNORED = 10;
 
 	private static final Map<UUID, PlayerFlight> STATE = new HashMap<>();
 	private static FlightSettings settings = FlightSettings.DEFAULT;
@@ -153,8 +154,11 @@ public final class FlightController {
 
 		double hungerAvailable = Remaining.hungerAvailable(food.getFoodLevel(), food.getSaturationLevel(),
 				((FoodDataAccessor) food).borrowedWings$getExhaustion(), settings.limits().foodFloor());
-		double remaining = Remaining.seconds(settings.mode(), xp, hungerAvailable, f.xpRate.ratePerSecond(),
-				f.hungerRate.ratePerSecond());
+		// Bis Messwerte da sind, mit dem Schwebe-Verbrauch laut Config rechnen
+		double xpRate = f.xpRate.ratePerSecond() > 0 ? f.xpRate.ratePerSecond() : settings.costs().xp().perSecond();
+		double hungerRate = f.hungerRate.ratePerSecond() > 0 ? f.hungerRate.ratePerSecond()
+				: settings.costs().hunger().perSecond();
+		double remaining = Remaining.seconds(settings.mode(), f.account.available(), hungerAvailable, xpRate, hungerRate);
 
 		FlightOutput out = f.session.tick(new FlightInput(abilities.flying, canStart, plan.empty(), remaining,
 				restricted, player.onGround()));
@@ -164,8 +168,11 @@ public final class FlightController {
 		}
 
 		if (out.phase() == FlightPhase.FLYING) {
-			f.xpRate.add(xpCost);
-			f.hungerRate.add(hungerCost);
+			f.flightTicks++;
+			if (f.flightTicks > START_TICKS_IGNORED) {
+				f.xpRate.add(xpCost);
+				f.hungerRate.add(hungerCost);
+			}
 			if (plan.xp() > 0) {
 				long before = f.account.points();
 				f.account.charge(plan.xp());
@@ -218,6 +225,7 @@ public final class FlightController {
 			case STARTED -> {
 				f.xpRate.reset();
 				f.hungerRate.reset();
+				f.flightTicks = 0;
 			}
 			case STOPPED -> {
 			}

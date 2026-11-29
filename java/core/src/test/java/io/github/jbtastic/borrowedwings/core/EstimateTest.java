@@ -37,6 +37,30 @@ class EstimateTest {
 		}));
 	}
 
+	@org.junit.jupiter.api.Test
+	void hoverCountsDownEvenly() {
+		JsonObject sim = SPEC.getAsJsonObject("hoverSimulation");
+		XpAccount account = new XpAccount(sim.get("startPoints").getAsLong());
+		RateEstimator rate = new RateEstimator(sim.get("window").getAsInt());
+		double cost = sim.get("costPerTick").getAsDouble();
+		int warmup = sim.get("warmupTicks").getAsInt();
+		double min = sim.get("minStepSeconds").getAsDouble();
+		double max = sim.get("maxStepSeconds").getAsDouble();
+		double previous = Double.NaN;
+		for (int tick = 0; tick < warmup + sim.get("ticks").getAsInt(); tick++) {
+			account.charge(cost);
+			rate.add(cost);
+			double remaining = Remaining.seconds(ResourceMode.XP, account.available(), 0, rate.ratePerSecond(), 0);
+			if (tick > warmup) {
+				double step = previous - remaining;
+				if (step < min || step > max) {
+					throw new AssertionError("Tick " + tick + ": Restzeit sank um " + step + " s (erwartet ~0,05)");
+				}
+			}
+			previous = remaining;
+		}
+	}
+
 	@TestFactory
 	Stream<DynamicTest> hungerAvailable() {
 		return list("hungerAvailable").stream().map(c -> DynamicTest.dynamicTest(c.toString(), () -> assertEquals(

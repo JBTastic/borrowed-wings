@@ -18,6 +18,8 @@ final class PlayerFlight {
 	Vec3 lastPosition;
 	boolean sinkEffectApplied;
 	FlightPhase lastSentPhase;
+	/** Ticks seit Flugstart; die ersten Ticks (Doppelsprung, Steigen) zaehlen nicht in die Messung. */
+	int flightTicks;
 
 	PlayerFlight(FlightSettings settings) {
 		this.settings = settings;

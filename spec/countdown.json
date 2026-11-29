@@ -1,0 +1,233 @@
+{
+  "description": "Geglaetteter HUD-Countdown im Client. tick(n) = n Ticks a 0,05 s: Anzeige zaehlt in Echtzeit herunter (nicht unter 0). target(x) = neue Schaetzung vom Server: Abweichung <= deadZone wird ignoriert; groesser als max(snapAbsolute, snapRelative * x) wird sofort uebernommen; dazwischen wird (Abweichung - deadZone) * blend ausgeglichen. Nach OBEN wird nie gesprungen, sondern immer gleitend angepasst ((Abweichung - deadZone) * blend), damit ein Countdown nicht hochspringt, aber nach einem Verhaltenswechsel (Reisen -> Schweben) in wenigen Sekunden umschwenkt. Nach unten wird ein grosser Sprung sofort uebernommen. Unendlich/NaN wird direkt uebernommen.",
+  "defaults": {
+    "deadZone": 1.0,
+    "snapAbsolute": 3.0,
+    "snapRelative": 0.1,
+    "blend": 0.3
+  },
+  "scenarios": [
+    {
+      "name": "gleichmaessig",
+      "steps": [
+        [
+          "target",
+          100.0
+        ],
+        [
+          "expect",
+          100.0
+        ],
+        [
+          "tick",
+          10
+        ],
+        [
+          "expect",
+          99.5
+        ],
+        [
+          "target",
+          99.5
+        ],
+        [
+          "expect",
+          99.5
+        ],
+        [
+          "tick",
+          10
+        ],
+        [
+          "expect",
+          99.0
+        ]
+      ]
+    },
+    {
+      "name": "kleines Rauschen wird ignoriert",
+      "steps": [
+        [
+          "target",
+          100.0
+        ],
+        [
+          "tick",
+          10
+        ],
+        [
+          "target",
+          100.3
+        ],
+        [
+          "expect",
+          99.5
+        ],
+        [
+          "target",
+          98.9
+        ],
+        [
+          "expect",
+          99.5
+        ]
+      ]
+    },
+    {
+      "name": "mittlere Abweichung teilweise ausgleichen",
+      "steps": [
+        [
+          "target",
+          100.0
+        ],
+        [
+          "target",
+          102.0
+        ],
+        [
+          "expect",
+          100.3
+        ],
+        [
+          "target",
+          97.0
+        ],
+        [
+          "expect",
+          99.61
+        ]
+      ]
+    },
+    {
+      "name": "grosser Sprung wird uebernommen",
+      "steps": [
+        [
+          "target",
+          100.0
+        ],
+        [
+          "target",
+          50.0
+        ],
+        [
+          "expect",
+          50.0
+        ]
+      ]
+    },
+    {
+      "name": "grosser Sprung nach oben wird geglaettet",
+      "steps": [
+        [
+          "target",
+          100.0
+        ],
+        [
+          "target",
+          150.0
+        ],
+        [
+          "expect",
+          114.7
+        ],
+        [
+          "target",
+          150.0
+        ],
+        [
+          "expect",
+          124.99
+        ]
+      ]
+    },
+    {
+      "name": "mittlerer Anstieg geglaettet",
+      "steps": [
+        [
+          "target",
+          100.0
+        ],
+        [
+          "target",
+          106.0
+        ],
+        [
+          "expect",
+          101.5
+        ]
+      ]
+    },
+    {
+      "name": "unendlich",
+      "steps": [
+        [
+          "target",
+          "Infinity"
+        ],
+        [
+          "expect",
+          "Infinity"
+        ],
+        [
+          "tick",
+          10
+        ],
+        [
+          "expect",
+          "Infinity"
+        ],
+        [
+          "target",
+          100.0
+        ],
+        [
+          "expect",
+          100.0
+        ]
+      ]
+    },
+    {
+      "name": "nicht unter 0",
+      "steps": [
+        [
+          "target",
+          0.2
+        ],
+        [
+          "tick",
+          10
+        ],
+        [
+          "expect",
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "vor dem ersten Wert",
+      "steps": [
+        [
+          "expect",
+          "NaN"
+        ],
+        [
+          "tick",
+          5
+        ],
+        [
+          "expect",
+          "NaN"
+        ]
+      ]
+    }
+  ],
+  "noiseSimulation": {
+    "description": "Wahre Restzeit sinkt 1 s pro s; der Server meldet alle 10 Ticks einen Wert mit +-2 s Rauschen (abwechselnd). Die Anzeige darf hoechstens 2 s von der wahren Zeit abweichen und bei einem Update hoechstens 0,6 s springen.",
+    "start": 400.0,
+    "noise": 2.0,
+    "updateEvery": 10,
+    "ticks": 600,
+    "maxDeviation": 2.0,
+    "maxJumpPerUpdate": 0.6
+  }
+}

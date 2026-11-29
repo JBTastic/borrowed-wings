@@ -89,6 +89,7 @@ class XpTest {
 			assertEquals(Spec.num(c.get("fraction")), account.pendingFraction(), EPS, "Bruchteil");
 			assertEquals(c.get("lastPaid").getAsBoolean(), lastPaid, "letzte Zahlung");
 			assertEquals(c.get("empty").getAsBoolean(), account.isEmpty(), "leer");
+			assertEquals(Spec.num(c.get("available")), account.available(), EPS, "verfuegbar");
 		}));
 	}
 

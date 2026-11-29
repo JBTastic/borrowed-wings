@@ -36,9 +36,10 @@ final class FlightHud {
 			text = "✈ !";
 			color = RED;
 		} else {
-			text = "✈ " + HudText.format(s.remainingSeconds());
+			double seconds = ClientFlightState.displaySeconds();
+			text = "\u2708 " + HudText.format(seconds);
 			FlightRules rules = new FlightRules(s.warnFirst(), s.warnSecond(), 0, 0);
-			color = switch (HudText.level(s.remainingSeconds(), rules)) {
+			color = switch (HudText.level(seconds, rules)) {
 				case NORMAL -> WHITE;
 				case WARN -> YELLOW;
 				case CRITICAL -> RED;

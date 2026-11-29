@@ -62,6 +62,19 @@ public class FlightClientGameTest implements FabricClientGameTest {
 			check(status.remainingSeconds() > 60, "Restzeit plausibel: " + status.remainingSeconds());
 			context.takeScreenshot("borrowed-wings-hud-flying");
 
+			// Anzeige zaehlt beim Schweben gleichmaessig herunter (kein Springen um 0,67 s).
+			double previous = context.computeOnClient(mc -> ClientFlightState.displaySeconds());
+			double first = previous;
+			for (int i = 0; i < 40; i++) {
+				context.waitTick();
+				double now = context.computeOnClient(mc -> ClientFlightState.displaySeconds());
+				double step = previous - now;
+				check(step >= -0.01 && step <= 0.15, "Anzeige springt um " + step + " s (Tick " + i + ")");
+				previous = now;
+			}
+			double drop = first - previous;
+			check(drop > 1.7 && drop < 2.3, "in 2 s sinkt die Anzeige um ca. 2 s, war " + drop);
+
 			// Flug ausschalten (Doppelsprung) -> HUD verschwindet
 			doubleJump(context);
 			context.waitTicks(40);
