@@ -16,7 +16,8 @@
 			"io.github.jbtastic.borrowedwings.gametest.SmokeClientGameTest",
 			"io.github.jbtastic.borrowedwings.gametest.FlightClientGameTest",
 			"io.github.jbtastic.borrowedwings.gametest.ConfigScreenClientGameTest",
-			"io.github.jbtastic.borrowedwings.gametest.DedicatedServerClientGameTest"
+			"io.github.jbtastic.borrowedwings.gametest.DedicatedServerClientGameTest",
+			"io.github.jbtastic.borrowedwings.gametest.MenuCommandClientGameTest"
 		]
 	}
 }

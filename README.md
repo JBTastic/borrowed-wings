@@ -34,6 +34,7 @@ Ohne Mod auf dem Client kann man auf einem Server trotzdem fliegen, sieht aber k
 | Befehl | Wer | Wirkung |
 |---|---|---|
 | `/flight` | alle | eigener Status: Modus, Phase, Schwebezeit übrig |
+| `/borrowedwings menu` | alle | Config-Oberfläche öffnen (Client-Mod nötig) |
 | `/borrowedwings mode` | OP | aktueller Modus, Standard und erlaubte Werte |
 | `/borrowedwings mode <XP\|HUNGER\|XP_THEN_HUNGER\|HUNGER_THEN_XP\|BOTH>` | OP | womit bezahlt wird |
 | `/borrowedwings cost` | OP | alle Kosten: aktuell und Standard, mit Einheiten |

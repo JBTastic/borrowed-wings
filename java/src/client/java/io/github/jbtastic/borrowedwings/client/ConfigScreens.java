@@ -128,7 +128,7 @@ public final class ConfigScreens {
 		} catch (IllegalArgumentException e) {
 			BorrowedWings.LOGGER.warn("[Config] Nicht gespeichert: {}", e.getMessage());
 			SystemToast.addOrUpdate(Minecraft.getInstance().gui.toastManager(),
-					SystemToast.SystemToastId.PACK_LOAD_FAILURE, t("invalid"), Component.literal(e.getMessage()));
+					SystemToast.SystemToastId.PACK_LOAD_FAILURE, t("invalid"), t("invalid.desc"));
 		}
 	}
 }

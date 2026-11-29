@@ -13,6 +13,8 @@ import io.github.jbtastic.borrowedwings.core.HudText;
 import io.github.jbtastic.borrowedwings.core.ModConfig;
 import io.github.jbtastic.borrowedwings.core.ResourceMode;
 import io.github.jbtastic.borrowedwings.flight.FlightController;
+import io.github.jbtastic.borrowedwings.network.OpenConfigPayload;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import java.util.Arrays;
 import java.util.List;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -25,6 +27,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 /**
  * {@code /flight}: eigener Status (alle Spieler).
+ * {@code /borrowedwings menu}: Config-Oberflaeche oeffnen (alle Spieler, Client-Mod noetig).
  * {@code /borrowedwings ...}: Verwaltung (OP-Level 2): Modus, Kosten, Sperren, Config neu laden.
  */
 public final class FlightCommands {
@@ -57,19 +60,21 @@ public final class FlightCommands {
 		}
 
 		dispatcher.register(Commands.literal("borrowedwings")
-				.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-				.then(Commands.literal("reload").executes(FlightCommands::reload))
-				.then(Commands.literal("mode").executes(FlightCommands::showMode)
+				// fuer alle Spieler: Config-Oberflaeche oeffnen (der Client oeffnet sie)
+				.then(Commands.literal("menu").executes(FlightCommands::openMenu))
+				// Verwaltung nur fuer OPs
+				.then(Commands.literal("reload").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(FlightCommands::reload))
+				.then(Commands.literal("mode").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(FlightCommands::showMode)
 						.then(Commands.argument("mode", StringArgumentType.word())
-						.suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
-								Arrays.stream(ResourceMode.values()).map(Enum::name), builder))
-						.executes(FlightCommands::setMode)))
-				.then(cost)
-				.then(Commands.literal("ban").then(Commands.argument("player", EntityArgument.player())
+								.suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
+										Arrays.stream(ResourceMode.values()).map(Enum::name), builder))
+								.executes(FlightCommands::setMode)))
+				.then(cost.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)))
+				.then(Commands.literal("ban").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).then(Commands.argument("player", EntityArgument.player())
 						.executes(ctx -> setBanned(ctx, true))))
-				.then(Commands.literal("unban").then(Commands.argument("player", EntityArgument.player())
+				.then(Commands.literal("unban").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).then(Commands.argument("player", EntityArgument.player())
 						.executes(ctx -> setBanned(ctx, false))))
-				.then(Commands.literal("bans").executes(FlightCommands::showBans)));
+				.then(Commands.literal("bans").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(FlightCommands::showBans)));
 	}
 
 	private static int status(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
@@ -81,6 +86,17 @@ public final class FlightCommands {
 				"Borrowed Wings: mode %s, phase %s, hover time left %s%s",
 				c.mode().name(), FlightController.phaseOf(player).name(), HudText.format(hover),
 				banned ? " (banned)" : ""), false);
+		return 1;
+	}
+
+	private static int openMenu(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+		ServerPlayer player = ctx.getSource().getPlayerOrException();
+		if (!ServerPlayNetworking.canSend(player, OpenConfigPayload.TYPE)) {
+			ctx.getSource().sendFailure(Component.translatableWithFallback("command.borrowed_wings.menu_needs_mod",
+					"The config menu needs Borrowed Wings on your client"));
+			return 0;
+		}
+		ServerPlayNetworking.send(player, OpenConfigPayload.INSTANCE);
 		return 1;
 	}
 

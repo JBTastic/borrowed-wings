@@ -2,7 +2,9 @@ package io.github.jbtastic.borrowedwings.client;
 
 import io.github.jbtastic.borrowedwings.BorrowedWings;
 import io.github.jbtastic.borrowedwings.network.FlightStatusPayload;
+import io.github.jbtastic.borrowedwings.network.OpenConfigPayload;
 import net.fabricmc.api.ClientModInitializer;
+import net.minecraft.client.Minecraft;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -20,6 +22,12 @@ public class BorrowedWingsClient implements ClientModInitializer {
 			if (!client.isPaused()) {
 				ClientFlightState.tick();
 			}
+		});
+		// /borrowedwings menu (Server-Befehl) schickt diese Nachricht; erst im naechsten Tick oeffnen,
+		// sonst schliesst das Chatfenster den Bildschirm gleich wieder.
+		ClientPlayNetworking.registerGlobalReceiver(OpenConfigPayload.TYPE, (payload, context) -> {
+			Minecraft mc = context.client();
+			mc.schedule(() -> mc.gui.setScreen(ConfigScreens.create(null)));
 		});
 		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR,
 				Identifier.fromNamespaceAndPath(BorrowedWings.MOD_ID, "flight_time"), FlightHud::render);

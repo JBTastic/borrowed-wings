@@ -67,5 +67,7 @@
 	"command.borrowed_wings.cost_usage": "Ändern: /borrowedwings cost xp <Feld> <xpPoints> oder /borrowedwings cost hunger <Feld> <exhaustion>",
 	"command.borrowed_wings.mode_show": "Modus: %s (Standard %s). Erlaubt: %s",
 	"command.borrowed_wings.bans_none": "Niemand ist vom Fliegen gesperrt",
-	"command.borrowed_wings.bans_list": "Vom Fliegen gesperrt: %s"
+	"command.borrowed_wings.bans_list": "Vom Fliegen gesperrt: %s",
+	"command.borrowed_wings.menu_needs_mod": "Das Config-Menü braucht Borrowed Wings auf deinem Client",
+	"config.borrowed_wings.invalid.desc": "Prüfen: Die zweite Warnung darf nicht größer als die erste sein, der Start-Hunger muss über der Untergrenze liegen."
 }

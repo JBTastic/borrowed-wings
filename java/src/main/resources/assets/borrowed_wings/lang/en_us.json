@@ -67,5 +67,7 @@
 	"command.borrowed_wings.cost_usage": "Change: /borrowedwings cost xp <field> <xpPoints> or /borrowedwings cost hunger <field> <exhaustion>",
 	"command.borrowed_wings.mode_show": "Mode: %s (default %s). Allowed: %s",
 	"command.borrowed_wings.bans_none": "Nobody is banned from flying",
-	"command.borrowed_wings.bans_list": "Banned from flying: %s"
+	"command.borrowed_wings.bans_list": "Banned from flying: %s",
+	"command.borrowed_wings.menu_needs_mod": "The config menu needs Borrowed Wings on your client",
+	"config.borrowed_wings.invalid.desc": "Check: second warning must not be larger than the first, start hunger must be above the hunger floor."
 }
