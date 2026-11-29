@@ -1,5 +1,6 @@
 package io.github.jbtastic.borrowedwings.flight;
 
+import io.github.jbtastic.borrowedwings.config.ConfigManager;
 import io.github.jbtastic.borrowedwings.core.Charge;
 import io.github.jbtastic.borrowedwings.core.CostModel;
 import io.github.jbtastic.borrowedwings.core.FlightEvent;
@@ -10,6 +11,11 @@ import io.github.jbtastic.borrowedwings.core.Remaining;
 import io.github.jbtastic.borrowedwings.core.Resources;
 import io.github.jbtastic.borrowedwings.core.XpAccount;
 import io.github.jbtastic.borrowedwings.mixin.FoodDataAccessor;
+import io.github.jbtastic.borrowedwings.network.FlightStatusPayload;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -34,6 +40,7 @@ public final class FlightController {
 	private static final double SECONDS_PER_TICK = 0.05;
 	/** Groessere Spruenge pro Tick sind Teleports und kosten nichts. */
 	private static final double TELEPORT_DISTANCE = 20.0;
+	private static final int STATUS_INTERVAL_TICKS = 10;
 
 	private static final Map<UUID, PlayerFlight> STATE = new HashMap<>();
 	private static FlightSettings settings = FlightSettings.DEFAULT;
@@ -43,6 +50,10 @@ public final class FlightController {
 	}
 
 	public static void register() {
+		ConfigManager.onChange(config -> {
+			settings = FlightSettings.from(config);
+			STATE.clear(); // neue Einstellungen gelten fuer alle sofort
+		});
 		ServerTickEvents.END_SERVER_TICK.register(FlightController::onServerTick);
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
 			if (entity instanceof ServerPlayer player && source.getEntity() instanceof LivingEntity attacker
@@ -118,7 +129,8 @@ public final class FlightController {
 		double hungerCost = CostModel.cost(settings.costs().hunger(), SECONDS_PER_TICK, horizontal, dy);
 		Charge plan = Resources.plan(settings.mode(), xp, food.getFoodLevel(), settings.limits(), xpCost, hungerCost);
 		boolean canStart = Resources.canStart(settings.mode(), xp, food.getFoodLevel(), settings.limits());
-		boolean restricted = (settings.blockInWater() && Restrictions.inFluid(player, FluidTags.WATER))
+		boolean banned = ConfigManager.get().bannedPlayers().contains(player.getUUID());
+		boolean restricted = banned || (settings.blockInWater() && Restrictions.inFluid(player, FluidTags.WATER))
 				|| (settings.blockInLava() && Restrictions.inFluid(player, FluidTags.LAVA))
 				|| (settings.blockWhileRiding() && player.isPassenger())
 				|| f.combat.isLocked(tick);
@@ -165,6 +177,24 @@ public final class FlightController {
 		if (out.resetFallDistance()) {
 			player.resetFallDistance();
 		}
+		sendStatus(player, f, out.phase(), remaining);
+	}
+
+	/** HUD-Daten an den Client: bei Phasenwechsel sofort, sonst alle 10 Ticks waehrend des Flugs. */
+	private static void sendStatus(ServerPlayer player, PlayerFlight f, FlightPhase phase, double remaining) {
+		boolean changed = phase != f.lastSentPhase;
+		boolean periodic = phase != FlightPhase.IDLE && tick % STATUS_INTERVAL_TICKS == 0;
+		if (!(changed || periodic) || !ServerPlayNetworking.canSend(player, FlightStatusPayload.TYPE)) {
+			return;
+		}
+		f.lastSentPhase = phase;
+		ServerPlayNetworking.send(player, new FlightStatusPayload(phase, (float) remaining,
+				(float) f.settings.rules().warnFirstSeconds(), (float) f.settings.rules().warnSecondSeconds()));
+	}
+
+	private static void playWarning(ServerPlayer player, float pitch) {
+		player.connection.send(new ClientboundSoundPacket(SoundEvents.NOTE_BLOCK_PLING, SoundSource.PLAYERS,
+				player.getX(), player.getY(), player.getZ(), 1.0f, pitch, player.getRandom().nextLong()));
 	}
 
 	private static void onEvent(ServerPlayer player, PlayerFlight f, FlightEvent event, double remaining) {
@@ -175,14 +205,18 @@ public final class FlightController {
 			}
 			case STOPPED -> {
 			}
-			case WARN_FIRST, WARN_SECOND -> player.sendOverlayMessage(Component.translatableWithFallback(
-					"message.borrowed_wings.warn", "Flight ends in %s s", (int) Math.ceil(remaining)));
+			case WARN_FIRST, WARN_SECOND -> {
+				player.sendOverlayMessage(Component.translatableWithFallback(
+						"message.borrowed_wings.warn", "Flight ends in %s s", (int) Math.ceil(remaining)));
+				playWarning(player, event == FlightEvent.WARN_FIRST ? 1.0f : 0.6f);
+			}
 			case SINKING_STARTED -> {
 				player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, f.settings.rules().sinkTicks() + 5, 0,
 						false, false, true));
 				f.sinkEffectApplied = true;
 				player.sendOverlayMessage(Component.translatableWithFallback("message.borrowed_wings.sinking",
 						"Your wings give out!"));
+				playWarning(player, 0.5f);
 			}
 			case SINKING_ENDED -> {
 				if (f.sinkEffectApplied) {

@@ -1,6 +1,7 @@
 package io.github.jbtastic.borrowedwings.flight;
 
 import io.github.jbtastic.borrowedwings.core.CombatLock;
+import io.github.jbtastic.borrowedwings.core.FlightPhase;
 import io.github.jbtastic.borrowedwings.core.FlightSession;
 import io.github.jbtastic.borrowedwings.core.RateEstimator;
 import io.github.jbtastic.borrowedwings.core.XpAccount;
@@ -16,6 +17,7 @@ final class PlayerFlight {
 	XpAccount account;
 	Vec3 lastPosition;
 	boolean sinkEffectApplied;
+	FlightPhase lastSentPhase;
 
 	PlayerFlight(FlightSettings settings) {
 		this.settings = settings;

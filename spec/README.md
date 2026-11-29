@@ -13,5 +13,6 @@ Neue Fälle kommen zuerst hierher (Test-Driven Development).
 | `estimate.json` | Verbrauchsmessung und Restzeit |
 | `combat.json` | Kampfsperre |
 | `config.json` | Config-Datei: Standardwerte, Fehlerbehandlung |
+| `hud.json` | HUD: Restzeit-Format und Warnstufe |
 
 Zahlen werden mit Toleranz 1e-9 verglichen. 1 Tick = 0,05 s.

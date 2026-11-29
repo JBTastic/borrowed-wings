@@ -1,10 +1,21 @@
 package io.github.jbtastic.borrowedwings.client;
 
+import io.github.jbtastic.borrowedwings.BorrowedWings;
+import io.github.jbtastic.borrowedwings.network.FlightStatusPayload;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.minecraft.resources.Identifier;
 
 public class BorrowedWingsClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
-		// HUD folgt in M4
+		ClientPlayNetworking.registerGlobalReceiver(FlightStatusPayload.TYPE,
+				(payload, context) -> ClientFlightState.update(payload));
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClientFlightState.clear());
+		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR,
+				Identifier.fromNamespaceAndPath(BorrowedWings.MOD_ID, "flight_time"), FlightHud::render);
 	}
 }

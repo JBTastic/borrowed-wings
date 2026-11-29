@@ -1,6 +1,9 @@
 package io.github.jbtastic.borrowedwings;
 
+import io.github.jbtastic.borrowedwings.config.ConfigManager;
 import io.github.jbtastic.borrowedwings.flight.FlightController;
+import io.github.jbtastic.borrowedwings.network.FlightStatusPayload;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.api.ModInitializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -11,7 +14,9 @@ public class BorrowedWings implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		PayloadTypeRegistry.clientboundPlay().register(FlightStatusPayload.TYPE, FlightStatusPayload.CODEC);
 		FlightController.register();
+		ConfigManager.load();
 		LOGGER.info("Borrowed Wings geladen");
 	}
 }

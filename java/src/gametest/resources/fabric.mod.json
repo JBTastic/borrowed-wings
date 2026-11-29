@@ -10,6 +10,9 @@
 			"io.github.jbtastic.borrowedwings.gametest.FlightGameTest",
 			"io.github.jbtastic.borrowedwings.gametest.RestrictionGameTest"
 		],
-		"fabric-client-gametest": ["io.github.jbtastic.borrowedwings.gametest.SmokeClientGameTest"]
+		"fabric-client-gametest": [
+			"io.github.jbtastic.borrowedwings.gametest.SmokeClientGameTest",
+			"io.github.jbtastic.borrowedwings.gametest.FlightClientGameTest"
+		]
 	}
 }

@@ -1,0 +1,26 @@
+{
+  "description": "HUD-Anzeige der Restflugzeit. Sekunden werden aufgerundet (die Anzeige erreicht 0:00 erst, wenn wirklich nichts mehr da ist). Unter 1 h: m:ss, ab 1 h: h:mm:ss. Unendlich: ∞. Ungueltig (NaN): ?. Stufe: CRITICAL bei <= zweiter Warnschwelle, WARN bei <= erster, sonst NORMAL.",
+  "format": [
+    { "seconds": 0.0,        "expect": "0:00" },
+    { "seconds": -3.0,       "expect": "0:00" },
+    { "seconds": 0.2,        "expect": "0:01" },
+    { "seconds": 9.0,        "expect": "0:09" },
+    { "seconds": 9.01,       "expect": "0:10" },
+    { "seconds": 59.5,       "expect": "1:00" },
+    { "seconds": 83.0,       "expect": "1:23" },
+    { "seconds": 600.0,      "expect": "10:00" },
+    { "seconds": 3599.2,     "expect": "1:00:00" },
+    { "seconds": 3725.0,     "expect": "1:02:05" },
+    { "seconds": "Infinity", "expect": "∞" },
+    { "seconds": "NaN",      "expect": "?" }
+  ],
+  "level": [
+    { "seconds": 30.0,       "expect": "NORMAL" },
+    { "seconds": 10.5,       "expect": "NORMAL" },
+    { "seconds": 10.0,       "expect": "WARN" },
+    { "seconds": 5.5,        "expect": "WARN" },
+    { "seconds": 5.0,        "expect": "CRITICAL" },
+    { "seconds": 0.0,        "expect": "CRITICAL" },
+    { "seconds": "Infinity", "expect": "NORMAL" }
+  ]
+}
