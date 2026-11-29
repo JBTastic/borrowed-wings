@@ -12,6 +12,7 @@ repositories {
 dependencies {
 	testImplementation platform("org.junit:junit-bom:${project.junit_version}")
 	testImplementation 'org.junit.jupiter:junit-jupiter'
+	testImplementation "com.google.code.gson:gson:${project.gson_version}"
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
