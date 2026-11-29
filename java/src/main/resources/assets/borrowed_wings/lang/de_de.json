@@ -1,4 +1,11 @@
 {
 	"message.borrowed_wings.warn": "Flug endet in %s s",
-	"message.borrowed_wings.sinking": "Deine Flügel versagen!"
+	"message.borrowed_wings.sinking": "Deine Flügel versagen!",
+	"command.borrowed_wings.status": "Borrowed Wings: Modus %s, Phase %s, Schwebezeit übrig %s%s",
+	"command.borrowed_wings.reloaded": "Borrowed-Wings-Config neu geladen (%s Warnungen, siehe Log)",
+	"command.borrowed_wings.mode_set": "Fliegen kostet jetzt: %s",
+	"command.borrowed_wings.cost_set": "Kosten %s.%s auf %s gesetzt",
+	"command.borrowed_wings.banned": "%s darf nicht mehr fliegen",
+	"command.borrowed_wings.unbanned": "%s darf wieder fliegen",
+	"command.borrowed_wings.unknown_mode": "Unbekannter Modus: %s"
 }

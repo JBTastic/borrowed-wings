@@ -83,6 +83,22 @@ public final class FlightController {
 		STATE.put(player.getUUID(), new PlayerFlight(playerSettings));
 	}
 
+	/** Aktuelle Flugphase eines Spielers (fuer /flight). */
+	public static FlightPhase phaseOf(ServerPlayer player) {
+		PlayerFlight f = STATE.get(player.getUUID());
+		return f == null ? FlightPhase.IDLE : f.session.phase();
+	}
+
+	/** Wie lange der Spieler mit dem jetzigen Vorrat schweben koennte (fuer /flight). */
+	public static double hoverSeconds(ServerPlayer player) {
+		FlightSettings s = STATE.containsKey(player.getUUID()) ? STATE.get(player.getUUID()).settings : settings;
+		FoodData food = player.getFoodData();
+		double hunger = Remaining.hungerAvailable(food.getFoodLevel(), food.getSaturationLevel(),
+				((FoodDataAccessor) food).borrowedWings$getExhaustion(), s.limits().foodFloor());
+		return Remaining.seconds(s.mode(), XpBridge.totalPoints(player), hunger, s.costs().xp().perSecond(),
+				s.costs().hunger().perSecond());
+	}
+
 	private static PlayerFlight state(ServerPlayer player) {
 		return STATE.computeIfAbsent(player.getUUID(), id -> new PlayerFlight(settings));
 	}

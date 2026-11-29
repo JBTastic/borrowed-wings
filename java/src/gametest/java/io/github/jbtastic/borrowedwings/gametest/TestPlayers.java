@@ -22,9 +22,13 @@ final class TestPlayers {
 	}
 
 	static ServerPlayer survival(GameTestHelper helper) {
+		return survival(helper, "bw-test");
+	}
+
+	static ServerPlayer survival(GameTestHelper helper, String name) {
 		ServerLevel level = helper.getLevel();
 		MinecraftServer server = level.getServer();
-		GameProfile profile = new GameProfile(UUID.randomUUID(), "bw-test");
+		GameProfile profile = new GameProfile(UUID.randomUUID(), name);
 		CommonListenerCookie cookie = CommonListenerCookie.createInitial(profile, false);
 		ServerPlayer player = new ServerPlayer(server, level, profile, cookie.clientInformation());
 		Connection connection = new Connection(PacketFlow.SERVERBOUND);
