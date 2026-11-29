@@ -9,6 +9,11 @@ base {
 	archivesName = project.archives_base_name
 }
 
+repositories {
+	maven { name = 'Xander (YACL)'; url = 'https://maven.isxander.dev/releases' }
+	maven { name = 'TerraformersMC (Mod Menu)'; url = 'https://maven.terraformersmc.com/releases' }
+}
+
 loom {
 	splitEnvironmentSourceSets()
 
@@ -34,6 +39,11 @@ dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	// Config-Oberflaeche: YACL (Pflicht), Mod Menu (optional, nur Eintrag in der Mod-Liste)
+	implementation "dev.isxander:yet-another-config-lib:${project.yacl_version}"
+	compileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
+	localRuntime "com.terraformersmc:modmenu:${project.modmenu_version}"
 
 	// core als Jar-in-Jar mitliefern
 	implementation project(':core')
