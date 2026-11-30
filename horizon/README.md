@@ -106,12 +106,14 @@ What differs, and why:
 | Config changes on disk need `/borrowedwings reload` | Also applied automatically when the file changes | Horizon watches registered config files (`config_reloading`); `/borrowedwings reload` still works |
 | Translations: `assets/borrowed_wings/lang` | Same files plus one key (`command.borrowed_wings.menu_unavailable`) | |
 
-Not verified, because the game must not be started here: whether Horizon fires
-`player_flyable_fall` for a survival player whose `mayfly` the mod set (its documentation
-describes the hook for any player allowed to fly), and the HUD position against a real
-hotbar. The status payload has the Fabric mod's channel and body
-(`borrowed_wings:status`: VarInt phase, three floats); a Fabric client on a Horizon server
-(or the other way round) was not tried.
+Checked in the game (wasm package, Horizon nightly `f1bb66f`, singleplayer): take-off by double
+jump in survival, the HUD timer right of the hotbar and its warning colours, the XP costs per
+second, per block sideways and upwards, the warnings at 10 s and 5 s, sinking with slow falling,
+free fall and vanilla fall damage afterwards (`player_flyable_fall` does fire for a survival
+player whose `mayfly` the mod set), catching a fall by taking off, water, combat lock and ban
+restrictions, `/flight` and every `/borrowedwings` command. The status payload has the Fabric
+mod's channel and body (`borrowed_wings:status`: VarInt phase, three floats); a Fabric client on
+a Horizon server (or the other way round) was not tried.
 
 ### Native and WebAssembly
 
