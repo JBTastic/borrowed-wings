@@ -162,8 +162,6 @@ Flying works like in creative mode (same keys, same speed):
 
 ## Building from source
 
-### Fabric
-
 Requirements: **JDK 25** (Gradle itself is downloaded by the wrapper).
 
 ```bash
@@ -172,56 +170,13 @@ cd borrowed-wings/java
 ./gradlew build
 ```
 
-The mod is then in `java/build/libs/borrowed-wings-fabric-<version>+mc<minecraft>.jar`.
+The mod is then in `java/build/libs/borrowed-wings-fabric-<version>+mc<minecraft>.jar`. Building
+the Horizon packages and running the tests: [CONTRIBUTING.md](CONTRIBUTING.md).
 
-### Horizon
+## Contributing
 
-Requirements: Rust, rustup and `cargo-horizon-mod` built from the Horizon commit the mod pins
-(see [horizon/README.md](horizon/README.md#horizon-version)):
-
-```bash
-cargo install --locked --git https://github.com/rdbtCVS/horizon \
-    --rev f1bb66f353cf67f2aa4665293fc75c8d91186fc7 cargo-horizon-mod
-export HORIZON_SDK_BASE=https://horizon-mirror.nikitagrimm.de
-(cd horizon/native && cargo horizon-mod build)   # fetches the SDK, packs the native .hmod
-horizon/build-hmods.sh                           # both .hmod files -> horizon/dist/
-```
-
-## Tests
-
-```bash
-cd java
-./gradlew build      # unit tests (JUnit) + server game tests
-# client game tests in a virtual display, never on the desktop (Linux, needs xvfb):
-env -u WAYLAND_DISPLAY SDL_VIDEODRIVER=x11 xvfb-run -a ./gradlew --no-daemon runClientGameTest
-# the same with the finished jar and its dependencies:
-env -u WAYLAND_DISPLAY SDL_VIDEODRIVER=x11 xvfb-run -a ./gradlew --no-daemon runProductionClientGameTest
-cd ..
-(cd rust && cargo test)                          # core logic against spec/
-horizon/sync.sh --check                          # the copies in horizon/ are up to date
-(cd horizon/native && cargo test)                # Horizon host tests
-```
-
-Minecraft uses SDL, which picks Wayland whenever `WAYLAND_DISPLAY` is set and then opens the game
-window on the real desktop, even under xvfb. The commands above remove it and force X11, and
-`java/build.gradle` does the same for both client test tasks.
-
-README screenshots are made by a client game test:
-`BW_SCREENSHOTS=$PWD/../docs/images env -u WAYLAND_DISPLAY SDL_VIDEODRIVER=x11 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew --no-daemon runClientGameTest`
-(in `java/`).
-
-## Project layout
-
-`java/` is the Fabric mod (`core/` = game-independent logic, `src/` = the mod, `src/gametest/` =
-game tests), `rust/core/` is the same core logic in Rust, `horizon/` is the Horizon mod
-(`native/` = the source and its tests, `wasm/` = the WebAssembly package, a copy made by
-`horizon/sync.sh`), `spec/` holds language-independent test cases (JSON) that the Java and Rust
-tests run against, `docs/` has the design notes ([PLAN.md](docs/PLAN.md),
-[TESTING.md](docs/TESTING.md)).
-
-Releases are built by GitHub Actions: pushing a tag `vX.Y.Z` (matching `mod_version` in
-`java/gradle.properties`, `version` in both `horizon/*/horizon-mod.toml` and a section in
-`CHANGELOG.md`) builds, tests and publishes the release with all three files.
+Bug reports and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to
+build, test and release the mod and how the project is laid out.
 
 ## Credits
 

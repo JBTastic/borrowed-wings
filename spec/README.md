@@ -1,8 +1,8 @@
 # Shared test cases
 
 These JSON files describe the behavior of the mod independently of the language.
-The Java tests (`java/core`) and later the Rust tests (`rust/`) read the same files.
-New cases go here first (test-driven development).
+The Java tests (`java/core`) and the Rust tests (`rust/core`) read the same files.
+New cases go here first, then both implementations must pass them.
 
 | File | Content |
 |---|---|

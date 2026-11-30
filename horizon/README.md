@@ -32,17 +32,7 @@ that release names. Newer builds usually work too (`cargo horizon-mod fits <file
 <build>` checks a package against another build). Older builds are not supported: a mod version
 may use API calls or rely on fixes that an older build does not have.
 
-Moving the pin to a newer build (`<build>` is `nightly-YYYY-MM-DD`, `nightly` or a commit sha):
-
-```bash
-(cd horizon/native && cargo horizon-mod update --horizon <build>)   # prints what the move breaks
-(cd horizon/wasm && cargo horizon-mod update --horizon <build>)
-```
-
-Then run `horizon/sync.sh`, install `cargo-horizon-mod` of the new commit (`cargo install ... --rev <sha>`,
-and the same sha in the build commands here and in the main README), run the tests, check the
-mod in the game, and name the new build in the CHANGELOG entry of the next release. CI builds its
-`cargo-horizon-mod` from the pin by itself.
+How to move the pin: [CONTRIBUTING.md](../CONTRIBUTING.md#horizon-pin).
 
 ## Layout
 
@@ -76,22 +66,8 @@ in the generated `logic/mod.rs`), so neither package has a registry dependency o
 
 ## Building and testing
 
-```bash
-export HORIZON_SDK_BASE=https://horizon-mirror.nikitagrimm.de
-# cargo-horizon-mod of the pinned build, once:
-cargo install --locked --git https://github.com/rdbtCVS/horizon \
-    --rev f1bb66f353cf67f2aa4665293fc75c8d91186fc7 cargo-horizon-mod
-
-cd horizon/native
-cargo horizon-mod build    # fetches the SDK into .horizon/sdk/ and packs the source .hmod
-cargo test                 # host tests: mod_api::testing + an in-memory world
-cargo clippy --all-targets -- -D warnings
-cargo horizon-mod check    # the mod against the SDK surface (needs rustup's wasm32 target)
-
-cd ..
-./sync.sh                  # after changing rust/core or native/
-./build-hmods.sh           # both packages -> horizon/dist/
-```
+The commands (SDK mirror, `cargo-horizon-mod` of the pinned build, `sync.sh`, `build-hmods.sh`,
+host tests, clippy) are in [CONTRIBUTING.md](../CONTRIBUTING.md#building).
 
 `cargo horizon-mod build --wasm` (in `wasm/`) installs the SDK's pinned Rust toolchain (1.99.1,
 with `rust-src` and `wasm32-unknown-unknown`) through rustup on first use, writes `mod.wasm`
@@ -107,7 +83,7 @@ against the pinned build's surface.
 
 - `rust/core`: the `spec/*.json` cases (the same as the Java JUnit tests) plus the exact text of
   the config file.
-- `horizon/native` (67 tests): the Java game tests ported to an in-memory world (hover costs
+- `horizon/native`: the Java game tests ported to an in-memory world (hover costs
   exactly 15 XP points in 10 s, empty XP sinks then falls, warnings at 10 s and 5 s, water,
   lava, riding, ban, hunger modes, combat lock, fall damage rules, creative ignored, status
   every 10 ticks), every command with its exact output (units, German decimal comma, bans),

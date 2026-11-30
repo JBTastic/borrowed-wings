@@ -67,7 +67,7 @@ pub struct CostConfig {
 }
 
 impl CostConfig {
-    /// Default values, derived in docs/PLAN.md ("Default costs").
+    /// Default values, derived in CONTRIBUTING.md ("Design notes").
     pub const DEFAULT: CostConfig = CostConfig {
         xp: ResourceCosts {
             per_second: 1.5,
