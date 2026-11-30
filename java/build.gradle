@@ -3,7 +3,8 @@ plugins {
 }
 
 group = project.maven_group
-version = project.mod_version
+// Fabric version with the Minecraft version as build metadata, e.g. 1.0.0+mc26.3
+version = "${project.mod_version}+mc${project.minecraft_version}"
 
 base {
 	archivesName = project.archives_base_name
@@ -74,10 +75,19 @@ java {
 	targetCompatibility = JavaVersion.VERSION_25
 }
 
+// File name shows the Minecraft version and loader at a glance: borrowed-wings-1.0.0-mc26.3-fabric.jar
+// ("+" is avoided in file names because GitHub release assets rename it)
+def releaseName = "${project.archives_base_name}-${project.mod_version}-mc${project.minecraft_version}-fabric"
+
 jar {
+	archiveFileName = "${releaseName}.jar"
 	from(rootProject.file("../LICENSE")) {
 		rename { "${it}_borrowed-wings" }
 	}
+}
+
+sourcesJar {
+	archiveFileName = "${releaseName}-sources.jar"
 }
 
 // Client gametests with the finished jar instead of the dev environment (checks jar-in-jar and dependencies)

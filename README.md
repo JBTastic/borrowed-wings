@@ -1,93 +1,152 @@
-# Borrowed Wings
+<p align="center"><img src="docs/images/icon.png" width="96" alt="Borrowed Wings icon"></p>
 
-Creative flight in survival that costs something while you fly: XP and/or hunger.
-Double jump like in creative mode, as long as you can afford it.
+<h1 align="center">Borrowed Wings</h1>
 
-- **Phase 1:** Java mod for Minecraft 26.3, Fabric only (folder `java/`).
-- **Phase 2 (later):** Rust port for the Horizon launcher (folder `rust/`).
+<p align="center">
+Creative-style flight in survival — paid for with your XP and/or hunger while you fly.<br>
+<b>Minecraft 26.3</b> · Fabric · client + server
+</p>
 
-## Features
+<p align="center">
+<a href="../../releases/latest"><img alt="Latest release" src="https://img.shields.io/badge/download-latest%20release-2ea44f"></a>
+<img alt="Minecraft 26.3" src="https://img.shields.io/badge/Minecraft-26.3-62b47a">
+<img alt="Fabric" src="https://img.shields.io/badge/loader-Fabric-dbd0b4">
+<img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue">
+</p>
 
-- **Fly like in creative mode** (double jump, same speed), but it costs:
-  - A base amount per second (also while hovering) + an extra amount per block sideways + per block upwards.
-  - Pay with **XP points** (default), **hunger**, XP first then hunger, hunger first then XP, or both.
-  - XP is charged exactly in points (no rounding errors like in vanilla).
-- **Minimum values to start** (default: 1 level or hunger 8).
-- **Warnings** at 10 s and 5 s remaining (text + sound). Once everything is used up: 3 s of slow sinking, then free fall.
-- **Fall damage:** none while flying; starting flight resets the fall distance (catching yourself just above the ground works).
-- **Restrictions** (can be turned off): no flight in water, lava, or while riding; 5 s combat lock after damage from mobs/players (fall damage does not count).
-- **HUD:** remaining flight time next to the hotbar (white/yellow/red).
-- **Config screen** (YACL, reachable through Mod Menu) and the file `config/borrowed_wings.json`.
-- Creative and spectator mode are not affected.
+![Flying over a cherry grove, the flight timer next to the hotbar](docs/images/flying.png)
 
-Default costs: 1.5 XP points/s while hovering, +0.15 per block sideways, +0.25 per block upwards.
-With that, level 30 lasts about 15 min of hovering or about 7 min of traveling (derivation in [docs/PLAN.md](docs/PLAN.md)).
+Double jump to take off, just like in creative mode — as long as you can afford it. Hovering
+costs a little, travelling and climbing cost more. When the timer next to the hotbar runs out,
+you get a warning, sink slowly for 3 seconds, and then gravity takes over.
+
+## Download
+
+| Minecraft | Loader | Mod version | Download |
+|---|---|---|---|
+| **26.3** | Fabric | 1.0.0 | [borrowed-wings-1.0.0-mc26.3-fabric.jar](../../releases/tag/v1.0.0) |
+
+Every release is titled *"Borrowed Wings X.Y.Z for Minecraft A.B"* and the file name contains
+the Minecraft version (`…-mc26.3-fabric.jar`), so you can always pick the newest file for your
+game version from the [releases page](../../releases). Changes are listed in
+[CHANGELOG.md](CHANGELOG.md).
+
+### Required mods
+
+| Mod | Needed | Where |
+|---|---|---|
+| [Fabric Loader](https://fabricmc.net/use/installer/) 0.20.1+ | yes | client + server |
+| [Fabric API](https://modrinth.com/mod/fabric-api) | yes | client + server |
+| [YetAnotherConfigLib (YACL)](https://modrinth.com/mod/yacl) 3.9.7+ | yes | client + server |
+| [Mod Menu](https://modrinth.com/mod/modmenu) | optional | client (config button in the mod list) |
+
+Always pick the version of each mod that matches your Minecraft version.
 
 ## Installation
 
-Requires **Fabric Loader**, **Fabric API** and **YACL** (YetAnotherConfigLib); **Mod Menu** is optional.
-The mod must be installed **on the client and on the server** (in singleplayer just put it in the `mods` folder).
-Without the mod on the client you can still fly on a server, but you won't see the HUD display.
+1. Install [Fabric Loader](https://fabricmc.net/use/installer/) for Minecraft 26.3.
+2. Put `borrowed-wings-…-fabric.jar`, Fabric API and YACL into your `mods` folder
+   (`.minecraft/mods`, or the `mods` folder of your launcher instance).
+3. Start the game. In singleplayer that's all.
 
-## Commands
+**Servers:** install the same jar (plus Fabric API and YACL) on the server. Players should have
+the mod too: without it they can still fly on the server, but they don't see the flight timer.
+
+## How it works
+
+- **Take off** with a double jump, like in creative mode (same speed). Creative and spectator
+  mode are not affected.
+- **Costs** while flying: a base amount per second (also while hovering) + an amount per block
+  sideways + an amount per block upwards. Sinking costs nothing extra.
+- **Pay with** XP points (default), hunger, XP first then hunger, hunger first then XP, or both
+  at once. XP is charged exactly to the point, no rounding losses.
+- **Minimum to take off:** 1 level (XP) or hunger 8 (hunger); hunger never goes below 6, so
+  you can still sprint.
+- **Running out:** warnings at 10 s and 5 s (text and sound), then 3 s of slow sinking, then
+  free fall.
+- **Fall damage:** none while flying, and taking off resets your fall distance — catching
+  yourself just above the ground works.
+- **Restrictions** (each can be turned off): no flying in water or lava, while riding, or for
+  5 s after taking damage from mobs or players.
+
+With the default costs, level 30 lasts about **15 minutes of hovering** or about **7 minutes of
+travelling**.
+
+| | |
+|---|---|
+| ![Warning when the flight time is almost used up](docs/images/warning.png) | ![The /flight command shows your status](docs/images/flight-command.png) |
+| Warning shortly before the flight ends | `/flight` shows mode, phase and hover time |
+
+## Configuration
+
+Open the config screen with **`/borrowedwings menu`** or through **Mod Menu**. Everything is
+also stored in `config/borrowed_wings.json` and can be changed with commands (saved immediately).
+
+![Config screen](docs/images/config.png)
+
+Default costs:
+
+| | XP (points) | Hunger (exhaustion) |
+|---|---|---|
+| per second | 1.5 | 0.3 |
+| per block sideways | 0.15 | 0.1 |
+| per block upwards | 0.25 | 0.15 |
+
+Units: **XP points** — level 1 costs 7 points, level 30 = 1395 points in total.
+**Exhaustion** as in vanilla — 4.0 exhaustion = 1 saturation point or half a hunger shank
+(sprinting costs 0.1 per block).
+
+### Commands
 
 | Command | Who | Effect |
 |---|---|---|
 | `/flight` | everyone | your own status: mode, phase, hover time left |
-| `/borrowedwings menu` | everyone | open the config screen (client mod required) |
-| `/borrowedwings mode` | OP | current mode, default and allowed values |
-| `/borrowedwings mode <XP\|HUNGER\|XP_THEN_HUNGER\|HUNGER_THEN_XP\|BOTH>` | OP | what you pay with |
-| `/borrowedwings cost` | OP | all costs: current and default, with units |
-| `/borrowedwings cost xp [<field>]` / `cost hunger [<field>]` | OP | show the costs of a resource or a field |
-| `/borrowedwings cost xp <field> <xpPoints>` | OP | set XP costs (in XP points) |
-| `/borrowedwings cost hunger <field> <exhaustion>` | OP | set hunger costs (in exhaustion) |
-| `/borrowedwings ban <player>` / `unban <player>` | OP | player may not fly (any more) / may fly again |
-| `/borrowedwings bans` | OP | list of banned players |
+| `/borrowedwings menu` | everyone | open the config screen (needs the mod on the client) |
+| `/borrowedwings mode [<mode>]` | OP | show or set what you pay with: `XP`, `HUNGER`, `XP_THEN_HUNGER`, `HUNGER_THEN_XP`, `BOTH` |
+| `/borrowedwings cost` | OP | all costs, current and default, with units |
+| `/borrowedwings cost xp\|hunger [<field>] [<value>]` | OP | show or set a cost; fields: `perSecond`, `perBlockHorizontal`, `perBlockUp` |
+| `/borrowedwings ban <player>` / `unban <player>` | OP | forbid / allow flying for a player |
+| `/borrowedwings bans` | OP | list banned players |
 | `/borrowedwings reload` | OP | reload the config file |
 
-Fields: `perSecond` (always while flying, also while hovering), `perBlockHorizontal` (per block
-sideways), `perBlockUp` (per block upwards; sinking costs nothing extra).
+## Building from source
 
-Units:
-- **XP points**: experience points. Level 1 costs 7 points, higher levels need more
-  (level 30 = 1395 points in total).
-- **Exhaustion**, as in vanilla: **4.0 exhaustion = 1 saturation point or half a
-  hunger shank**. For comparison: sprinting costs 0.1 exhaustion per block.
-
-Changes made by command are saved immediately.
-
-## Development
+Requirements: **JDK 25** (Gradle itself is downloaded by the wrapper).
 
 ```bash
-cd java
-./gradlew build                                    # JUnit + server gametests
-xvfb-run -a ./gradlew runClientGameTest            # client gametests without a window
-./gradlew runProductionClientGameTest              # start the finished jar in a production environment
+git clone https://github.com/JBTastic/borrowed-wings.git
+cd borrowed-wings/java
+./gradlew build
 ```
 
-Finished jar: `java/build/libs/borrowed-wings-<version>.jar`.
+The mod is then in `java/build/libs/borrowed-wings-<version>-mc<minecraft>-fabric.jar`.
 
-Layout:
+Tests:
 
+```bash
+./gradlew build                          # unit tests (JUnit) + server game tests
+xvfb-run -a ./gradlew runClientGameTest  # client game tests without a window (Linux, needs xvfb)
+./gradlew runProductionClientGameTest    # starts the finished jar with its dependencies
 ```
-docs/   plan, questions, concept (for both versions)
-spec/   shared test cases (JSON) that the Java and Rust tests run against
-java/   Fabric mod (Gradle): core/ = pure logic, src/ = mod, src/gametest/ = game tests
-rust/   Horizon mod (cargo), coming in phase 2
-```
 
-One branch, `main`. One shared release tag `vX.Y.Z` per release; each release contains the
-Fabric jar and, once it exists, the Horizon mod (`.hmod`). GitHub Actions builds releases
-automatically when a tag is pushed (`.github/workflows/release.yml`).
+README screenshots are made by a client game test:
+`BW_SCREENSHOTS=$PWD/../docs/images xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest`.
 
-- [docs/PLAN.md](docs/PLAN.md): concept, architecture, milestones, publishing
-- [docs/QUESTIONS.md](docs/QUESTIONS.md): decisions
-- [docs/REFERENCES.md](docs/REFERENCES.md): similar mods
-- [docs/TESTING.md](docs/TESTING.md): automated testing (Fabric and Horizon)
+Project layout: `java/` is the Fabric mod (`core/` = game-independent logic, `src/` = the mod,
+`src/gametest/` = game tests), `spec/` holds language-independent test cases (JSON) that the
+tests run against, `docs/` has the design notes ([PLAN.md](docs/PLAN.md),
+[TESTING.md](docs/TESTING.md)). A port for the Horizon launcher (`rust/`) is planned and will
+be attached to the same releases.
 
-## Credits / Inspiration
+Releases are built by GitHub Actions: pushing a tag `vX.Y.Z` (matching `mod_version` in
+`java/gradle.properties` and a section in `CHANGELOG.md`) builds, tests and publishes the
+release.
 
-Builder's Dream (Lothrazar), HyskExpFly (YkinLing), Flight Mod (ewewukek, MIT),
-Survival Fly (Dillon8775). No code is taken from Survival Fly (All Rights Reserved).
+## Credits
 
-License: MIT (see [LICENSE](LICENSE)).
+Inspired by Builder's Dream (Lothrazar), HyskExpFly (YkinLing), Flight Mod (ewewukek, MIT)
+and Survival Fly (Dillon8775). No code is taken from Survival Fly (All Rights Reserved).
+
+## License
+
+[MIT](LICENSE)

@@ -6,9 +6,12 @@
 	"description": "Creative flight in survival that costs XP and/or hunger while you fly.",
 	"authors": ["JBTastic"],
 	"contact": {
-		"sources": "https://github.com/JBTastic/borrowed-wings"
+		"homepage": "https://github.com/JBTastic/borrowed-wings",
+		"sources": "https://github.com/JBTastic/borrowed-wings",
+		"issues": "https://github.com/JBTastic/borrowed-wings/issues"
 	},
 	"license": "MIT",
+	"icon": "assets/borrowed_wings/icon.png",
 	"environment": "*",
 	"entrypoints": {
 		"main": ["io.github.jbtastic.borrowedwings.BorrowedWings"],

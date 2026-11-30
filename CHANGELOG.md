@@ -1,0 +1,20 @@
+# Changelog
+
+All notable changes. Versions follow [semantic versioning](https://semver.org); every
+release says which Minecraft version it is for.
+
+## [1.0.0] - 2026-11-30
+
+Minecraft **26.3**, Fabric (Java edition).
+
+First release.
+
+- Creative-style flight in survival (double jump), paid with XP points, hunger or both
+  (five modes), charged per second plus per block sideways and per block upwards.
+- Exact XP accounting (no rounding losses), minimum level/hunger to take off.
+- Warnings at 10 s and 5 s (text + sound), then 3 s of slow sinking and free fall.
+- No fall damage while flying; taking off resets the fall distance.
+- Restrictions (each can be turned off): water, lava, riding, 5 s combat lock.
+- HUD timer next to the hotbar that settles about 1 s after you change how you fly.
+- Config screen (YACL, also through Mod Menu), config file and admin commands
+  (`/flight`, `/borrowedwings ...`), player bans.
