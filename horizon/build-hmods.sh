@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Builds the two Horizon packages and copies them, with release names, into <out dir>
 # (default: horizon/dist):
-#   borrowed-wings-<version>-mc<game>-horizon-native.hmod  source package; the player's
+#   borrowed-wings-horizon-native-<version>+mc<game>.hmod  source package; the player's
 #       launcher compiles it (`horizon-launcher native-build`), nothing is compiled here
-#   borrowed-wings-<version>-mc<game>-horizon-wasm.hmod    mod.wasm, built here with the
+#   borrowed-wings-horizon-wasm-<version>+mc<game>.hmod    mod.wasm, built here with the
 #       SDK's pinned Rust toolchain (installed through rustup on first use)
 # Needs `cargo-horizon-mod` of the pinned Horizon build on PATH and HORIZON_SDK_BASE set.
 set -euo pipefail
@@ -23,6 +23,6 @@ fi
 (cd "$here/native" && cargo horizon-mod build)
 (cd "$here/wasm" && cargo horizon-mod build --wasm)
 
-cp "$here/native/target/horizon-mod/borrowed_wings.hmod" "$out/borrowed-wings-$version-mc$game-horizon-native.hmod"
-cp "$here/wasm/target/horizon-mod/borrowed_wings.hmod" "$out/borrowed-wings-$version-mc$game-horizon-wasm.hmod"
+cp "$here/native/target/horizon-mod/borrowed_wings.hmod" "$out/borrowed-wings-horizon-native-$version+mc$game.hmod"
+cp "$here/wasm/target/horizon-mod/borrowed_wings.hmod" "$out/borrowed-wings-horizon-wasm-$version+mc$game.hmod"
 ls -l "$out"/borrowed-wings-"$version"-mc"$game"-horizon-*.hmod

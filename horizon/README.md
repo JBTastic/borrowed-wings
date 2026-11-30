@@ -6,8 +6,8 @@ reimplementation of Minecraft 26.3, built against Horizon build
 
 | Folder | Package | What the player gets |
 |---|---|---|
-| `native/` | `borrowed-wings-<ver>-mc26.3-horizon-native.hmod` | Rust source; the player's launcher compiles it against the game (`horizon-native-mods/`) |
-| `wasm/` | `borrowed-wings-<ver>-mc26.3-horizon-wasm.hmod` | `mod.wasm`, runs sandboxed in the game, nothing to compile (`horizon-mods/`) |
+| `native/` | `borrowed-wings-horizon-native-<ver>+mc26.3.hmod` | Rust source; the player's launcher compiles it against the game (`horizon-native-mods/`) |
+| `wasm/` | `borrowed-wings-horizon-wasm-<ver>+mc26.3.hmod` | `mod.wasm`, runs sandboxed in the game, nothing to compile (`horizon-mods/`) |
 
 Both have the same mod id (`borrowed_wings`) and behaviour; install one of them, not both.
 The WebAssembly variant is the one to recommend to players.

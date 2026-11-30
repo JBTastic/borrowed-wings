@@ -86,9 +86,9 @@ jobs:
             echo
             echo "| File | For |"
             echo "|---|---|"
-            echo "| \`borrowed-wings-$VERSION-mc$MC-fabric.jar\` | Minecraft $MC, Fabric (Java edition) |"
-            echo "| \`borrowed-wings-$VERSION-mc$MC-horizon-wasm.hmod\` | Horizon $MC, WebAssembly (recommended for Horizon): into \`horizon-mods/\`, enable in \`horizon-mods.txt\` |"
-            echo "| \`borrowed-wings-$VERSION-mc$MC-horizon-native.hmod\` | Horizon $MC, native: into \`horizon-native-mods/\`, built by the Horizon launcher |"
+            echo "| \`borrowed-wings-fabric-$VERSION+mc$MC.jar\` | Minecraft $MC, Fabric (Java edition) |"
+            echo "| \`borrowed-wings-horizon-wasm-$VERSION+mc$MC.hmod\` | Horizon $MC, WebAssembly (recommended for Horizon): into \`horizon-mods/\`, enable in \`horizon-mods.txt\` |"
+            echo "| \`borrowed-wings-horizon-native-$VERSION+mc$MC.hmod\` | Horizon $MC, native: into \`horizon-native-mods/\`, built by the Horizon launcher |"
             echo
             echo "### Requirements (Fabric)"
             echo
@@ -119,9 +119,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
-          gh release create "$GITHUB_REF_NAME" java/build/libs/borrowed-wings-*-fabric.jar \
-            "horizon-dist/borrowed-wings-$VERSION-mc$MC-horizon-wasm.hmod" \
-            "horizon-dist/borrowed-wings-$VERSION-mc$MC-horizon-native.hmod" \
+          gh release create "$GITHUB_REF_NAME" "java/build/libs/borrowed-wings-fabric-$VERSION+mc$MC.jar" \
+            "horizon-dist/borrowed-wings-horizon-wasm-$VERSION+mc$MC.hmod" \
+            "horizon-dist/borrowed-wings-horizon-native-$VERSION+mc$MC.hmod" \
             --title "Borrowed Wings $VERSION for Minecraft $MC" \
             --notes-file release-notes.md \
             --latest

@@ -5,6 +5,9 @@ release says which Minecraft version it is for.
 
 ## [Unreleased]
 
+- File names now follow the common `name-loader-version+mcX` scheme (as Fabric API, Sodium, Lithium, Iris and YACL do): `…-fabric-1.0.0+mc26.3.jar`, `…-horizon-wasm-1.0.0+mc26.3.hmod`, `…-horizon-native-1.0.0+mc26.3.hmod`.
+- Java packages moved from `io.github.jbtastic` to `de.jbtastic`; mod ids, config files and saved data are unchanged.
+- Fixed a crash at start-up when Borrowed Wings and Bottomless Pockets are installed together (both nested a library with the same id).
 - Horizon (Minecraft 26.3 in Rust): the mod as two `.hmod` packages, WebAssembly (recommended,
   `horizon-mods/`) and native (`horizon-native-mods/`, compiled by the launcher). Same flight
   rules, config file, commands and HUD; no config screen. Differences: `horizon/README.md`.

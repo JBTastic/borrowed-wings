@@ -26,16 +26,16 @@ Every release has three files, one per variant:
 
 | Minecraft | Variant | File | For |
 |---|---|---|---|
-| **26.3** | Fabric (Java) | `borrowed-wings-X.Y.Z-mc26.3-fabric.jar` | Minecraft Java Edition with Fabric |
-| **26.3** | Horizon, WebAssembly | `borrowed-wings-X.Y.Z-mc26.3-horizon-wasm.hmod` | [Horizon](#horizon) players: **recommended** |
-| **26.3** | Horizon, native | `borrowed-wings-X.Y.Z-mc26.3-horizon-native.hmod` | Horizon, compiled by your launcher |
+| **26.3** | Fabric (Java) | `borrowed-wings-fabric-X.Y.Z+mc26.3.jar` | Minecraft Java Edition with Fabric |
+| **26.3** | Horizon, WebAssembly | `borrowed-wings-horizon-wasm-X.Y.Z+mc26.3.hmod` | [Horizon](#horizon) players: **recommended** |
+| **26.3** | Horizon, native | `borrowed-wings-horizon-native-X.Y.Z+mc26.3.hmod` | Horizon, compiled by your launcher |
 
 | Mod version | Fabric | Horizon wasm | Horizon native |
 |---|---|---|---|
 | 1.0.0 | [jar](../../releases/tag/v1.0.0) | – (from the next release on) | – (from the next release on) |
 
 Every release is titled *"Borrowed Wings X.Y.Z for Minecraft A.B"* and the file names contain
-the Minecraft version (`…-mc26.3-…`), so you can always pick the newest file for your
+the Minecraft version (`…+mc26.3.jar` / `…+mc26.3.hmod`), so you can always pick the newest file for your
 game version from the [releases page](../../releases). Changes are listed in
 [CHANGELOG.md](CHANGELOG.md).
 
@@ -53,7 +53,7 @@ Always pick the version of each mod that matches your Minecraft version.
 ## Installation
 
 1. Install [Fabric Loader](https://fabricmc.net/use/installer/) for Minecraft 26.3.
-2. Put `borrowed-wings-…-fabric.jar`, Fabric API and YACL into your `mods` folder
+2. Put `borrowed-wings-fabric-….jar`, Fabric API and YACL into your `mods` folder
    (`.minecraft/mods`, or the `mods` folder of your launcher instance).
 3. Start the game. In singleplayer that's all.
 
@@ -66,10 +66,10 @@ the mod too: without it they can still fly on the server, but they don't see the
 mod format (`.hmod`). Borrowed Wings comes in two Horizon variants with the same features; install
 **one** of them (both have the mod id `borrowed_wings`):
 
-- **WebAssembly (recommended):** put `borrowed-wings-…-horizon-wasm.hmod` into the
+- **WebAssembly (recommended):** put `borrowed-wings-horizon-wasm-….hmod` into the
   `horizon-mods/` folder of your Horizon instance and enable it in `horizon-mods.txt` (or on the
   Mods page). Nothing is compiled; the mod runs sandboxed.
-- **Native:** put `borrowed-wings-…-horizon-native.hmod` into `horizon-native-mods/` and build it
+- **Native:** put `borrowed-wings-horizon-native-….hmod` into `horizon-native-mods/` and build it
   in the Horizon launcher (it compiles the mod against your game; it asks you to trust native
   code, since a native mod runs unsandboxed).
 
@@ -146,7 +146,7 @@ cd borrowed-wings/java
 ./gradlew build
 ```
 
-The mod is then in `java/build/libs/borrowed-wings-<version>-mc<minecraft>-fabric.jar`.
+The mod is then in `java/build/libs/borrowed-wings-fabric-<version>+mc<minecraft>.jar`.
 
 Tests:
 
