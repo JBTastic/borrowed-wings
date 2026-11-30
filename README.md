@@ -32,7 +32,8 @@ Every release has three files, one per variant:
 
 | Mod version | Fabric | Horizon wasm | Horizon native |
 |---|---|---|---|
-| 1.0.0 | [jar](../../releases/tag/v1.0.0) | – (from the next release on) | – (from the next release on) |
+| **1.0.1** (latest) | [jar](../../releases/tag/v1.0.1) | [wasm](../../releases/tag/v1.0.1) | [native](../../releases/tag/v1.0.1) |
+| 1.0.0 | [jar](../../releases/tag/v1.0.0) | – | – |
 
 Every release is titled *"Borrowed Wings X.Y.Z for Minecraft A.B"* and the file names contain
 the Minecraft version (`…+mc26.3.jar` / `…+mc26.3.hmod`), so you can always pick the newest file for your

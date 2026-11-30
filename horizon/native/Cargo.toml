@@ -1,6 +1,6 @@
 [package]
 name = "borrowed-wings-horizon"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2024"
 license = "MIT"
 description = "Borrowed Wings for Horizon (native build): creative-style flight in survival, paid with XP and/or hunger."

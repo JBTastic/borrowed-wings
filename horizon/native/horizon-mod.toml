@@ -1,6 +1,6 @@
 id = "borrowed_wings"
 name = "Borrowed Wings"
-version = "1.0.0"
+version = "1.0.1"
 description = "Creative-style flight in survival, paid for with your XP and/or hunger while you fly."
 authors = ["JBTastic"]
 # A native mod: Rust in src/, compiled by the launcher against the game build [native] pins, beside data/ and assets/.

@@ -1,6 +1,6 @@
 id = "borrowed_wings"
 name = "Borrowed Wings"
-version = "1.0.0"
+version = "1.0.1"
 description = "Creative-style flight in survival, paid for with your XP and/or hunger while you fly."
 authors = ["JBTastic"]
 # A wasm mod: Rust in src/, built to mod.wasm by `cargo horizon-mod build --wasm` against the SDK build Cargo.toml pins, beside data/ and assets/.
@@ -11,6 +11,6 @@ side = "both"
 capabilities = ["registries"]
 
 [wasm]
-sha512 = "ff86ae5858015ada68e433314f4084da044f3671a96a7aa19d0b738967df99a2d90905638765d0e305d5b37acf3aca238fdced191613a98eeec1565468c9591f"
+sha512 = "4227bc55e98f12a51175acddc12cbec20fc4cb2a5633f19a241a113d8fd1c216911c5e4eb976c42f1b496f77669513194035d281e0b4975bb6f45a51eec2d157"
 toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"
 
