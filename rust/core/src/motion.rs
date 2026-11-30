@@ -45,8 +45,8 @@ impl MotionPredictor {
         }
         Ok(Self {
             window,
-            horizontal: vec![0.0; 2 * window],
-            vertical: vec![0.0; 2 * window],
+            horizontal: vec![0.0; 2 * window + 2],
+            vertical: vec![0.0; 2 * window + 2],
             next: 0,
             count: 0,
         })
@@ -98,26 +98,39 @@ impl MotionPredictor {
         samples[(oldest + i) % len]
     }
 
-    fn predict(&self, samples: &[f64], friction: f64) -> f64 {
+    /// The kept samples in chronological order, each replaced by the median of itself and the
+    /// next two (two fewer values). Removes a single tick in which two movement packets arrived.
+    fn filtered(&self, samples: &[f64]) -> Vec<f64> {
         let count = self.count;
-        if count == 0 {
+        if count < 3 {
+            return (0..count).map(|i| self.at(samples, i)).collect();
+        }
+        (0..count - 2)
+            .map(|i| median(self.at(samples, i), self.at(samples, i + 1), self.at(samples, i + 2)))
+            .collect()
+    }
+
+    fn predict(&self, samples: &[f64], friction: f64) -> f64 {
+        let s = self.filtered(samples);
+        let n = s.len();
+        if n == 0 {
             return 0.0;
         }
-        let k = self.window.min(count / 2);
+        let k = self.window.min(n / 2);
         if k < Self::MIN_WINDOW {
             let mut sum = 0.0;
-            for i in 0..count {
-                sum += self.at(samples, i);
+            for v in &s {
+                sum += v;
             }
-            return sum / count as f64;
+            return sum / n as f64;
         }
         let mut early = 0.0;
-        for i in count - 2 * k..count - k {
-            early += self.at(samples, i);
+        for v in &s[n - 2 * k..n - k] {
+            early += v;
         }
         let mut late = 0.0;
-        for i in count - k..count {
-            late += self.at(samples, i);
+        for v in &s[n - k..n] {
+            late += v;
         }
         let mut fk = 1.0;
         for _ in 0..k {
@@ -125,4 +138,9 @@ impl MotionPredictor {
         }
         (late - fk * early) / (k as f64 * (1.0 - fk))
     }
+}
+
+/// Median of three, like Java's `max(min(a, b), min(max(a, b), c))`; picks one of the values.
+fn median(a: f64, b: f64, c: f64) -> f64 {
+    jmath::max(jmath::min(a, b), jmath::min(jmath::max(a, b), c))
 }

@@ -30,8 +30,8 @@ public final class MotionPredictor {
 			throw new IllegalArgumentException("window must be >= " + MIN_WINDOW + ": " + window);
 		}
 		this.window = window;
-		horizontal = new double[2 * window];
-		vertical = new double[2 * window];
+		horizontal = new double[2 * window + 2];
+		vertical = new double[2 * window + 2];
 	}
 
 	/** Movement of one tick: horizontal distance (&gt;= 0) and vertical movement. */
@@ -72,25 +72,52 @@ public final class MotionPredictor {
 		return samples[(oldest + i) % samples.length];
 	}
 
+	/** Median of three; picks one of the values, so no rounding. */
+	static double median(double a, double b, double c) {
+		return Math.max(Math.min(a, b), Math.min(Math.max(a, b), c));
+	}
+
+	/**
+	 * The kept samples in chronological order, each replaced by the median of itself and the next
+	 * two (two fewer values). This removes a single tick in which two movement packets arrived
+	 * (double movement, then none), which would otherwise shift the prediction by about 1/k.
+	 */
+	private double[] filtered(double[] samples) {
+		if (count < 3) {
+			double[] raw = new double[count];
+			for (int i = 0; i < count; i++) {
+				raw[i] = at(samples, i);
+			}
+			return raw;
+		}
+		double[] out = new double[count - 2];
+		for (int i = 0; i < out.length; i++) {
+			out[i] = median(at(samples, i), at(samples, i + 1), at(samples, i + 2));
+		}
+		return out;
+	}
+
 	private double predict(double[] samples, double friction) {
-		if (count == 0) {
+		double[] s = filtered(samples);
+		int n = s.length;
+		if (n == 0) {
 			return 0.0;
 		}
-		int k = Math.min(window, count / 2);
+		int k = Math.min(window, n / 2);
 		if (k < MIN_WINDOW) {
 			double sum = 0.0;
-			for (int i = 0; i < count; i++) {
-				sum += at(samples, i);
+			for (int i = 0; i < n; i++) {
+				sum += s[i];
 			}
-			return sum / count;
+			return sum / n;
 		}
 		double early = 0.0;
-		for (int i = count - 2 * k; i < count - k; i++) {
-			early += at(samples, i);
+		for (int i = n - 2 * k; i < n - k; i++) {
+			early += s[i];
 		}
 		double late = 0.0;
-		for (int i = count - k; i < count; i++) {
-			late += at(samples, i);
+		for (int i = n - k; i < n; i++) {
+			late += s[i];
 		}
 		double fk = 1.0;
 		for (int i = 0; i < k; i++) {

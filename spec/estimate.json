@@ -105,7 +105,7 @@
     "perSecond": 1.5
   },
   "motion": {
-    "description": "Steady movement prediction. While flying, the speed approaches its final value geometrically: d(n+1) = f * d(n) + a (f = friction: horizontalFriction sideways, verticalFriction up/down; a depends on the keys held). From the last 2k samples (k = min(window, floor(count / 2))): early = sum of the older k, late = sum of the newer k, f^k = f multiplied k times, prediction = (late - f^k * early) / (k * (1 - f^k)). This is the final speed the player is heading for, so the remaining time is right after about 1 s instead of after the acceleration. If k < minWindow: mean of all samples (0 without samples). Horizontal is never below 0; vertical may be negative (sinking costs nothing). Sums are added in chronological order.",
+    "description": "Steady movement prediction. While flying, the speed approaches its final value geometrically: d(n+1) = f * d(n) + a (f = friction: horizontalFriction sideways, verticalFriction up/down; a depends on the keys held). The last 2 * window + 2 samples are kept. First each kept sample (chronological) is replaced by the median of itself and the next two, median(a, b, c) = max(min(a, b), min(max(a, b), c)), giving two fewer values (with fewer than 3 samples: the samples unchanged). This removes a single tick in which two movement packets arrived (double movement, then none). On these n values: k = min(window, floor(n / 2)); early = sum of the older k, late = sum of the newer k (added in chronological order), f^k = f multiplied k times, prediction = (late - f^k * early) / (k * (1 - f^k)). This is the final speed the player is heading for, so the remaining time is right about 1 s after a change instead of after the acceleration. If k < minWindow: mean of the n values (0 without samples). Horizontal is never below 0; vertical may be negative (sinking costs nothing).",
     "defaults": {
       "window": 10,
       "minWindow": 5,
@@ -186,7 +186,7 @@
           0.0
         ],
         "expectHorizontal": 0.3,
-        "expectVertical": 0.12000000000000002
+        "expectVertical": 0.13333333333333333
       },
       {
         "name": "accelerating forward from rest: terminal speed",
@@ -234,7 +234,7 @@
           0.0,
           0.0
         ],
-        "expectHorizontal": 0.5444444444444445,
+        "expectHorizontal": 0.5444444444444446,
         "expectVertical": 0.0
       },
       {
@@ -414,7 +414,7 @@
           0.0,
           0.0
         ],
-        "expectHorizontal": 3.6365946025411494e-17,
+        "expectHorizontal": 4.312691480004605e-17,
         "expectVertical": 0.0
       },
       {
@@ -463,7 +463,7 @@
           0.0,
           0.0
         ],
-        "expectHorizontal": 0.49999999999999994,
+        "expectHorizontal": 0.638670801867571,
         "expectVertical": 0.0
       },
       {
@@ -534,6 +534,67 @@
         ],
         "expectHorizontal": 0.49999999999999994,
         "expectVertical": 0.0
+      },
+      {
+        "name": "packet bunching: two moves in one tick, then none",
+        "horizontal": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "vertical": [
+          0.375,
+          0.375,
+          0.375,
+          0.375,
+          0.375,
+          0.375,
+          0.375,
+          0.375,
+          0.375,
+          0.375,
+          0.375,
+          0.375,
+          0.75,
+          0.0,
+          0.375,
+          0.375,
+          0.375,
+          0.375,
+          0.375,
+          0.375,
+          0.375,
+          0.375,
+          0.375,
+          0.375,
+          0.375,
+          0.375
+        ],
+        "expectHorizontal": 0.0,
+        "expectVertical": 0.375
       }
     ]
   }
