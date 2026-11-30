@@ -1,0 +1,12 @@
+id = "borrowed_wings"
+name = "Borrowed Wings"
+version = "1.0.0"
+description = "Creative-style flight in survival, paid for with your XP and/or hunger while you fly."
+authors = ["JBTastic"]
+# A wasm mod: Rust in src/, built to mod.wasm by `cargo horizon-mod build --wasm` against the SDK build Cargo.toml pins, beside data/ and assets/.
+# The [wasm] table below is written by that build (hash of mod.wasm); src/ and assets/ are copies of ../native (../sync.sh).
+api = "0.2"
+side = "both"
+# registries: "May add blocks, items, mob effects and entity types to your worlds".
+capabilities = ["registries"]
+

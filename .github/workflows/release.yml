@@ -1,7 +1,7 @@
-# Release: push tag vX.Y.Z -> build + tests -> GitHub release with the jar attached.
+# Release: push tag vX.Y.Z -> build + tests -> GitHub release with three files attached:
+# the Fabric jar and the two Horizon packages (WebAssembly and native .hmod).
 # The release title and notes name the Minecraft version and link the required mods; the
-# changes come from the matching section in CHANGELOG.md. Later the Horizon mod (.hmod) is
-# attached to the same release. See docs/PLAN.md, section "Publishing".
+# changes come from the matching section in CHANGELOG.md. See docs/PLAN.md, "Publishing".
 name: Release
 
 on:
@@ -12,7 +12,43 @@ permissions:
   contents: write
 
 jobs:
+  # Both Horizon packages, built like in build.yml (cargo-horizon-mod from the mirror at the
+  # pinned commit, SDK from HORIZON_SDK_BASE).
+  horizon:
+    runs-on: ubuntu-24.04
+    env:
+      HORIZON_SDK_BASE: https://horizon-mirror.nikitagrimm.de
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check versions against the tag
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          for m in horizon/native/horizon-mod.toml horizon/wasm/horizon-mod.toml; do
+            V="$(grep '^version *=' "$m" | cut -d'"' -f2)"
+            if [ "$TAG_VERSION" != "$V" ]; then
+              echo "Tag $GITHUB_REF_NAME does not match version=$V in $m" >&2
+              exit 1
+            fi
+          done
+          echo "HORIZON_REV=$(grep '^horizon *=' horizon/native/horizon-mod.toml | cut -d'"' -f2)" >> "$GITHUB_ENV"
+      - uses: ./.github/actions/horizon-setup
+        with:
+          horizon-rev: ${{ env.HORIZON_REV }}
+      - name: Tests
+        run: |
+          horizon/sync.sh --check
+          (cd rust && cargo test --locked)
+          (cd horizon/native && cargo horizon-mod build && cargo test --locked)
+      - name: Build both .hmod files
+        run: horizon/build-hmods.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: horizon-hmods
+          path: horizon/dist/*.hmod
+          if-no-files-found: error
+
   release:
+    needs: horizon
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -46,13 +82,15 @@ jobs:
           YACL="$(grep '^yacl_version=' java/gradle.properties | cut -d= -f2 | cut -d+ -f1)"
           echo "MC=$MC" >> "$GITHUB_ENV"
           {
-            echo "**Minecraft $MC** · Fabric"
+            echo "**Minecraft $MC** · Fabric and Horizon"
             echo
             echo "| File | For |"
             echo "|---|---|"
             echo "| \`borrowed-wings-$VERSION-mc$MC-fabric.jar\` | Minecraft $MC, Fabric (Java edition) |"
+            echo "| \`borrowed-wings-$VERSION-mc$MC-horizon-wasm.hmod\` | Horizon $MC, WebAssembly (recommended for Horizon): into \`horizon-mods/\`, enable in \`horizon-mods.txt\` |"
+            echo "| \`borrowed-wings-$VERSION-mc$MC-horizon-native.hmod\` | Horizon $MC, native: into \`horizon-native-mods/\`, built by the Horizon launcher |"
             echo
-            echo "### Requirements"
+            echo "### Requirements (Fabric)"
             echo
             echo "- [Fabric Loader](https://fabricmc.net/use/installer/) $LOADER or newer"
             echo "- [Fabric API](https://modrinth.com/mod/fabric-api) for $MC"
@@ -60,6 +98,9 @@ jobs:
             echo "- Optional: [Mod Menu](https://modrinth.com/mod/modmenu) (config button in the mod list)"
             echo
             echo "Install on the **client and the server** (singleplayer: just your \`mods\` folder)."
+            echo
+            echo "Horizon: install **one** of the two \`.hmod\` files (same features, no config screen;"
+            echo "differences in [horizon/README.md](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/horizon/README.md))."
             echo
             echo "### Changes"
             awk -v v="$VERSION" '
@@ -69,12 +110,18 @@ jobs:
             ' CHANGELOG.md
           } > release-notes.md
           cat release-notes.md
+      - uses: actions/download-artifact@v4
+        with:
+          name: horizon-hmods
+          path: horizon-dist
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           gh release create "$GITHUB_REF_NAME" java/build/libs/borrowed-wings-*-fabric.jar \
+            "horizon-dist/borrowed-wings-$VERSION-mc$MC-horizon-wasm.hmod" \
+            "horizon-dist/borrowed-wings-$VERSION-mc$MC-horizon-native.hmod" \
             --title "Borrowed Wings $VERSION for Minecraft $MC" \
             --notes-file release-notes.md \
             --latest

@@ -3,6 +3,13 @@
 All notable changes. Versions follow [semantic versioning](https://semver.org); every
 release says which Minecraft version it is for.
 
+## [Unreleased]
+
+- Horizon (Minecraft 26.3 in Rust): the mod as two `.hmod` packages, WebAssembly (recommended,
+  `horizon-mods/`) and native (`horizon-native-mods/`, compiled by the launcher). Same flight
+  rules, config file, commands and HUD; no config screen. Differences: `horizon/README.md`.
+- Every release now has three files: Fabric jar, Horizon wasm and Horizon native.
+
 ## [1.0.0] - 2026-11-30
 
 Minecraft **26.3**, Fabric (Java edition).

@@ -1,0 +1,22 @@
+[package]
+name = "borrowed-wings-horizon"
+version = "1.0.0"
+edition = "2024"
+license = "MIT"
+description = "Borrowed Wings for Horizon (native build): creative-style flight in survival, paid with XP and/or hunger."
+
+[dependencies]
+# The pinned SDK's API crate, fetched into .horizon/sdk/ by any `cargo horizon-mod` command (the
+# launcher builds against its own copy of the same build). No other dependency: the core logic
+# is copied into src/logic/ by ../sync.sh, so the package stays self-contained and on the
+# launcher's plain API route (no registry crates, no local path crates).
+horizon-mod-api = { path = ".horizon/sdk/api/crates/horizon-mod-api" }
+
+[dev-dependencies]
+# Host tests: mod_api::testing (FakeHost, dispatch_<hook>). The launcher only reads
+# [dependencies], so this feature request does not count as a mod feature.
+horizon-mod-api = { path = ".horizon/sdk/api/crates/horizon-mod-api", features = ["testing"] }
+
+# The SDK build this mod is made for (also pinned in horizon-mod.toml [native]).
+[package.metadata.horizon]
+sdk = "f1bb66f353cf67f2aa4665293fc75c8d91186fc7"

@@ -4,7 +4,7 @@
 
 <p align="center">
 Creative-style flight in survival — paid for with your XP and/or hunger while you fly.<br>
-<b>Minecraft 26.3</b> · Fabric · client + server
+<b>Minecraft 26.3</b> · Fabric and Horizon · client + server
 </p>
 
 <p align="center">
@@ -22,12 +22,20 @@ you get a warning, sink slowly for 3 seconds, and then gravity takes over.
 
 ## Download
 
-| Minecraft | Loader | Mod version | Download |
-|---|---|---|---|
-| **26.3** | Fabric | 1.0.0 | [borrowed-wings-1.0.0-mc26.3-fabric.jar](../../releases/tag/v1.0.0) |
+Every release has three files, one per variant:
 
-Every release is titled *"Borrowed Wings X.Y.Z for Minecraft A.B"* and the file name contains
-the Minecraft version (`…-mc26.3-fabric.jar`), so you can always pick the newest file for your
+| Minecraft | Variant | File | For |
+|---|---|---|---|
+| **26.3** | Fabric (Java) | `borrowed-wings-X.Y.Z-mc26.3-fabric.jar` | Minecraft Java Edition with Fabric |
+| **26.3** | Horizon, WebAssembly | `borrowed-wings-X.Y.Z-mc26.3-horizon-wasm.hmod` | [Horizon](#horizon) players: **recommended** |
+| **26.3** | Horizon, native | `borrowed-wings-X.Y.Z-mc26.3-horizon-native.hmod` | Horizon, compiled by your launcher |
+
+| Mod version | Fabric | Horizon wasm | Horizon native |
+|---|---|---|---|
+| 1.0.0 | [jar](../../releases/tag/v1.0.0) | – (from the next release on) | – (from the next release on) |
+
+Every release is titled *"Borrowed Wings X.Y.Z for Minecraft A.B"* and the file names contain
+the Minecraft version (`…-mc26.3-…`), so you can always pick the newest file for your
 game version from the [releases page](../../releases). Changes are listed in
 [CHANGELOG.md](CHANGELOG.md).
 
@@ -51,6 +59,24 @@ Always pick the version of each mod that matches your Minecraft version.
 
 **Servers:** install the same jar (plus Fabric API and YACL) on the server. Players should have
 the mod too: without it they can still fly on the server, but they don't see the flight timer.
+
+### Horizon
+
+[Horizon](https://github.com/rdbtCVS/horizon) is Minecraft 26.3 rewritten in Rust, with its own
+mod format (`.hmod`). Borrowed Wings comes in two Horizon variants with the same features; install
+**one** of them (both have the mod id `borrowed_wings`):
+
+- **WebAssembly (recommended):** put `borrowed-wings-…-horizon-wasm.hmod` into the
+  `horizon-mods/` folder of your Horizon instance and enable it in `horizon-mods.txt` (or on the
+  Mods page). Nothing is compiled; the mod runs sandboxed.
+- **Native:** put `borrowed-wings-…-horizon-native.hmod` into `horizon-native-mods/` and build it
+  in the Horizon launcher (it compiles the mod against your game; it asks you to trust native
+  code, since a native mod runs unsandboxed).
+
+On a server, install the same variant there. Without the mod on the client you can still fly,
+but you don't see the flight timer. The Horizon variants have no config screen: use the
+commands below or edit `config/borrowed_wings.json` (changes on disk apply immediately). The
+other differences are listed in [horizon/README.md](horizon/README.md#differences-from-the-fabric-mod).
 
 ## How it works
 
@@ -79,8 +105,9 @@ travelling**.
 
 ## Configuration
 
-Open the config screen with **`/borrowedwings menu`** or through **Mod Menu**. Everything is
-also stored in `config/borrowed_wings.json` and can be changed with commands (saved immediately).
+Open the config screen with **`/borrowedwings menu`** or through **Mod Menu** (Fabric only).
+Everything is also stored in `config/borrowed_wings.json` and can be changed with commands
+(saved immediately); the file is the same for Fabric and Horizon.
 
 ![Config screen](docs/images/config.png)
 
@@ -101,7 +128,7 @@ Units: **XP points** — level 1 costs 7 points, level 30 = 1395 points in total
 | Command | Who | Effect |
 |---|---|---|
 | `/flight` | everyone | your own status: mode, phase, hover time left |
-| `/borrowedwings menu` | everyone | open the config screen (needs the mod on the client) |
+| `/borrowedwings menu` | everyone | open the config screen (needs the mod on the client; Fabric only) |
 | `/borrowedwings mode [<mode>]` | OP | show or set what you pay with: `XP`, `HUNGER`, `XP_THEN_HUNGER`, `HUNGER_THEN_XP`, `BOTH` |
 | `/borrowedwings cost` | OP | all costs, current and default, with units |
 | `/borrowedwings cost xp\|hunger [<field>] [<value>]` | OP | show or set a cost; fields: `perSecond`, `perBlockHorizontal`, `perBlockUp` |
@@ -132,15 +159,28 @@ xvfb-run -a ./gradlew runClientGameTest  # client game tests without a window (L
 README screenshots are made by a client game test:
 `BW_SCREENSHOTS=$PWD/../docs/images xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest`.
 
+Horizon variants (needs Rust and `cargo-horizon-mod` of the pinned Horizon build, see
+[horizon/README.md](horizon/README.md)):
+
+```bash
+cargo install --locked --git https://github.com/rdbtCVS/horizon \
+    --rev f1bb66f353cf67f2aa4665293fc75c8d91186fc7 cargo-horizon-mod
+export HORIZON_SDK_BASE=https://horizon-mirror.nikitagrimm.de
+(cd rust && cargo test)             # core logic against spec/
+(cd horizon/native && cargo horizon-mod build && cargo test)
+horizon/build-hmods.sh              # both .hmod files -> horizon/dist/
+```
+
 Project layout: `java/` is the Fabric mod (`core/` = game-independent logic, `src/` = the mod,
-`src/gametest/` = game tests), `spec/` holds language-independent test cases (JSON) that the
-tests run against, `docs/` has the design notes ([PLAN.md](docs/PLAN.md),
-[TESTING.md](docs/TESTING.md)). A port for the Horizon launcher (`rust/`) is planned and will
-be attached to the same releases.
+`src/gametest/` = game tests), `rust/core/` is the same core logic in Rust, `horizon/` is the
+Horizon mod (`native/` = the source and its tests, `wasm/` = the WebAssembly package, a copy
+made by `horizon/sync.sh`), `spec/` holds language-independent test cases (JSON) that the
+Java and Rust tests run against, `docs/` has the design notes ([PLAN.md](docs/PLAN.md),
+[TESTING.md](docs/TESTING.md)).
 
 Releases are built by GitHub Actions: pushing a tag `vX.Y.Z` (matching `mod_version` in
-`java/gradle.properties` and a section in `CHANGELOG.md`) builds, tests and publishes the
-release.
+`java/gradle.properties`, `version` in both `horizon/*/horizon-mod.toml` and a section in
+`CHANGELOG.md`) builds, tests and publishes the release with all three files.
 
 ## Credits
 
