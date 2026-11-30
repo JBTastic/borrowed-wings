@@ -49,18 +49,28 @@ jobs:
           cargo test --locked
           cargo clippy --locked --all-targets -- -D warnings
 
-  # The Horizon mod: shared code in sync, host tests and clippy, both .hmod packages.
-  # cargo-horizon-mod comes from the Horizon mirror at the pinned commit, the SDK from
-  # HORIZON_SDK_BASE. The native package is only packed (the player's launcher compiles it);
-  # the wasm package is compiled here with the SDK's pinned toolchain.
+  # The Horizon mod: host tests and clippy against the pinned SDK, then both .hmod packages.
+  # cargo-horizon-mod comes from the Horizon mirror at the commit horizon/native/horizon-mod.toml
+  # pins (cached, so it is compiled once per pin), the SDK from HORIZON_SDK_BASE. The native
+  # package is only packed (the player's launcher compiles it); the wasm package is compiled here
+  # with the SDK's pinned toolchain.
   horizon:
     runs-on: ubuntu-24.04
     env:
       HORIZON_SDK_BASE: https://horizon-mirror.nikitagrimm.de
     steps:
       - uses: actions/checkout@v4
-      - name: Pinned Horizon commit
-        run: echo "HORIZON_REV=$(grep '^horizon *=' horizon/native/horizon-mod.toml | cut -d'"' -f2)" >> "$GITHUB_ENV"
+      - name: Pinned Horizon build
+        run: |
+          PIN="$(grep '^horizon *=' horizon/native/horizon-mod.toml | cut -d'"' -f2)"
+          for c in horizon/*/Cargo.toml; do
+            SDK="$(grep '^sdk *=' "$c" | cut -d'"' -f2 || true)"
+            if [ -n "$SDK" ] && [ "$SDK" != "$PIN" ]; then
+              echo "$c pins sdk=$SDK, horizon/native/horizon-mod.toml pins horizon=$PIN" >&2
+              exit 1
+            fi
+          done
+          echo "HORIZON_REV=$PIN" >> "$GITHUB_ENV"
       - uses: ./.github/actions/horizon-setup
         with:
           horizon-rev: ${{ env.HORIZON_REV }}
@@ -81,7 +91,8 @@ jobs:
           cargo horizon-mod check
       - name: Build both .hmod files
         run: horizon/build-hmods.sh
-      - uses: actions/upload-artifact@v4
+      - name: Upload the .hmod files
+        uses: actions/upload-artifact@v4
         with:
           name: borrowed-wings-horizon
           path: horizon/dist/*.hmod

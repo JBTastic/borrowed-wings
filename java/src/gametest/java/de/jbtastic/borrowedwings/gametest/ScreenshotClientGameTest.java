@@ -22,7 +22,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
  * Screenshots for the README (not a real test). Only runs when the environment variable
  * {@code BW_SCREENSHOTS} names an output folder:
  *
- * <pre>BW_SCREENSHOTS=$PWD/../docs/images xvfb-run -a ./gradlew runClientGameTest</pre>
+ * <pre>BW_SCREENSHOTS=$PWD/../docs/images env -u WAYLAND_DISPLAY SDL_VIDEODRIVER=x11 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew --no-daemon runClientGameTest</pre>
  */
 @SuppressWarnings("UnstableApiUsage")
 public class ScreenshotClientGameTest implements FabricClientGameTest {

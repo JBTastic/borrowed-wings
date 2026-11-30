@@ -11,6 +11,7 @@ Creative-style flight in survival — paid for with your XP and/or hunger while 
 <a href="../../releases/latest"><img alt="Latest release" src="https://img.shields.io/badge/download-latest%20release-2ea44f"></a>
 <img alt="Minecraft 26.3" src="https://img.shields.io/badge/Minecraft-26.3-62b47a">
 <img alt="Fabric" src="https://img.shields.io/badge/loader-Fabric-dbd0b4">
+<img alt="Horizon" src="https://img.shields.io/badge/Horizon-wasm%20%7C%20native-5b6ee1">
 <img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue">
 </p>
 
@@ -22,25 +23,33 @@ you get a warning, sink slowly for 3 seconds, and then gravity takes over.
 
 ## Download
 
-Every release has three files, one per variant:
+Every release has three files. Pick the one for your game:
 
-| Minecraft | Variant | File | For |
+| Minecraft | Game / loader | File | For |
 |---|---|---|---|
-| **26.3** | Fabric (Java) | `borrowed-wings-fabric-X.Y.Z+mc26.3.jar` | Minecraft Java Edition with Fabric |
-| **26.3** | Horizon, WebAssembly | `borrowed-wings-horizon-wasm-X.Y.Z+mc26.3.hmod` | [Horizon](#horizon) players: **recommended** |
-| **26.3** | Horizon, native | `borrowed-wings-horizon-native-X.Y.Z+mc26.3.hmod` | Horizon, compiled by your launcher |
+| **26.3** | Fabric (Java edition) | `borrowed-wings-fabric-X.Y.Z+mc26.3.jar` | Minecraft Java Edition with Fabric |
+| **26.3** | [Horizon](#horizon), WebAssembly | `borrowed-wings-horizon-wasm-X.Y.Z+mc26.3.hmod` | Horizon players: **recommended** |
+| **26.3** | [Horizon](#horizon), native | `borrowed-wings-horizon-native-X.Y.Z+mc26.3.hmod` | Horizon, compiled by your launcher |
 
-| Mod version | Fabric | Horizon wasm | Horizon native |
+| Mod version | Minecraft | Horizon build | Download |
 |---|---|---|---|
-| **1.0.1** (latest) | [jar](../../releases/tag/v1.0.1) | [wasm](../../releases/tag/v1.0.1) | [native](../../releases/tag/v1.0.1) |
-| 1.0.0 | [jar](../../releases/tag/v1.0.0) | – | – |
+| **1.0.1** (latest) | 26.3 | nightly-2026-11-22 (`f1bb66f`) | [v1.0.1](../../releases/tag/v1.0.1): jar, wasm, native |
+| 1.0.0 | 26.3 | – | [v1.0.0](../../releases/tag/v1.0.0): jar only |
 
 Every release is titled *"Borrowed Wings X.Y.Z for Minecraft A.B"* and the file names contain
-the Minecraft version (`…+mc26.3.jar` / `…+mc26.3.hmod`), so you can always pick the newest file for your
-game version from the [releases page](../../releases). Changes are listed in
+the Minecraft version (`…+mc26.3.jar` / `…+mc26.3.hmod`), so you can always pick the newest file
+for your game version from the [releases page](../../releases). Changes are listed in
 [CHANGELOG.md](CHANGELOG.md).
 
-### Required mods
+### Horizon build
+
+Horizon build: **nightly-2026-11-22** (`f1bb66f`).
+
+Each Horizon file is made and tested for the Horizon build named in its release (and in the
+table above). Newer Horizon builds usually work too; older builds are not supported. Details:
+[horizon/README.md](horizon/README.md#horizon-version).
+
+### Required mods (Fabric)
 
 | Mod | Needed | Where |
 |---|---|---|
@@ -49,9 +58,12 @@ game version from the [releases page](../../releases). Changes are listed in
 | [YetAnotherConfigLib (YACL)](https://modrinth.com/mod/yacl) 3.9.7+ | yes | client + server |
 | [Mod Menu](https://modrinth.com/mod/modmenu) | optional | client (config button in the mod list) |
 
-Always pick the version of each mod that matches your Minecraft version.
+Always pick the version of each mod that matches your Minecraft version. Horizon needs no other
+mods.
 
 ## Installation
+
+### Fabric
 
 1. Install [Fabric Loader](https://fabricmc.net/use/installer/) for Minecraft 26.3.
 2. Put `borrowed-wings-fabric-….jar`, Fabric API and YACL into your `mods` folder
@@ -74,8 +86,8 @@ mod format (`.hmod`). Borrowed Wings comes in two Horizon variants with the same
   in the Horizon launcher (it compiles the mod against your game; it asks you to trust native
   code, since a native mod runs unsandboxed).
 
-On a server, install the same variant there. Without the mod on the client you can still fly,
-but you don't see the flight timer. The Horizon variants have no config screen: use the
+As with Fabric, install the same variant on a server. Without the mod on the client you can still
+fly, but you don't see the flight timer. The Horizon variants have no config screen: use the
 commands below or edit `config/borrowed_wings.json` (changes on disk apply immediately). The
 other differences are listed in [horizon/README.md](horizon/README.md#differences-from-the-fabric-mod).
 
@@ -137,7 +149,20 @@ Units: **XP points** — level 1 costs 7 points, level 30 = 1395 points in total
 | `/borrowedwings bans` | OP | list banned players |
 | `/borrowedwings reload` | OP | reload the config file |
 
+## Controls
+
+Flying works like in creative mode (same keys, same speed):
+
+| Action | How |
+|---|---|
+| Take off | double-tap **Jump** (needs enough XP or hunger, see above) |
+| Fly up / down | **Jump** / **Sneak** |
+| Fly faster | **Sprint** |
+| Stop flying | double-tap **Jump** again, or land on the ground |
+
 ## Building from source
+
+### Fabric
 
 Requirements: **JDK 25** (Gradle itself is downloaded by the wrapper).
 
@@ -149,37 +174,49 @@ cd borrowed-wings/java
 
 The mod is then in `java/build/libs/borrowed-wings-fabric-<version>+mc<minecraft>.jar`.
 
-Tests:
+### Horizon
 
-```bash
-./gradlew build                          # unit tests (JUnit) + server game tests
-./client-tests.sh                        # client game tests in a virtual display (Linux, needs xvfb)
-./client-tests.sh runProductionClientGameTest  # the finished jar with its dependencies
-```
-
-README screenshots are made by a client game test:
-`BW_SCREENSHOTS=$PWD/../docs/images ./client-tests.sh`.
-
-`client-tests.sh` removes `WAYLAND_DISPLAY` and forces SDL to X11: Minecraft uses SDL, which
-otherwise opens the game window on the Wayland desktop even under xvfb.
-
-Horizon variants (needs Rust and `cargo-horizon-mod` of the pinned Horizon build, see
-[horizon/README.md](horizon/README.md)):
+Requirements: Rust, rustup and `cargo-horizon-mod` built from the Horizon commit the mod pins
+(see [horizon/README.md](horizon/README.md#horizon-version)):
 
 ```bash
 cargo install --locked --git https://github.com/rdbtCVS/horizon \
     --rev f1bb66f353cf67f2aa4665293fc75c8d91186fc7 cargo-horizon-mod
 export HORIZON_SDK_BASE=https://horizon-mirror.nikitagrimm.de
-(cd rust && cargo test)             # core logic against spec/
-(cd horizon/native && cargo horizon-mod build && cargo test)
-horizon/build-hmods.sh              # both .hmod files -> horizon/dist/
+(cd horizon/native && cargo horizon-mod build)   # fetches the SDK, packs the native .hmod
+horizon/build-hmods.sh                           # both .hmod files -> horizon/dist/
 ```
 
-Project layout: `java/` is the Fabric mod (`core/` = game-independent logic, `src/` = the mod,
-`src/gametest/` = game tests), `rust/core/` is the same core logic in Rust, `horizon/` is the
-Horizon mod (`native/` = the source and its tests, `wasm/` = the WebAssembly package, a copy
-made by `horizon/sync.sh`), `spec/` holds language-independent test cases (JSON) that the
-Java and Rust tests run against, `docs/` has the design notes ([PLAN.md](docs/PLAN.md),
+## Tests
+
+```bash
+cd java
+./gradlew build      # unit tests (JUnit) + server game tests
+# client game tests in a virtual display, never on the desktop (Linux, needs xvfb):
+env -u WAYLAND_DISPLAY SDL_VIDEODRIVER=x11 xvfb-run -a ./gradlew --no-daemon runClientGameTest
+# the same with the finished jar and its dependencies:
+env -u WAYLAND_DISPLAY SDL_VIDEODRIVER=x11 xvfb-run -a ./gradlew --no-daemon runProductionClientGameTest
+cd ..
+(cd rust && cargo test)                          # core logic against spec/
+horizon/sync.sh --check                          # the copies in horizon/ are up to date
+(cd horizon/native && cargo test)                # Horizon host tests
+```
+
+Minecraft uses SDL, which picks Wayland whenever `WAYLAND_DISPLAY` is set and then opens the game
+window on the real desktop, even under xvfb. The commands above remove it and force X11, and
+`java/build.gradle` does the same for both client test tasks.
+
+README screenshots are made by a client game test:
+`BW_SCREENSHOTS=$PWD/../docs/images env -u WAYLAND_DISPLAY SDL_VIDEODRIVER=x11 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew --no-daemon runClientGameTest`
+(in `java/`).
+
+## Project layout
+
+`java/` is the Fabric mod (`core/` = game-independent logic, `src/` = the mod, `src/gametest/` =
+game tests), `rust/core/` is the same core logic in Rust, `horizon/` is the Horizon mod
+(`native/` = the source and its tests, `wasm/` = the WebAssembly package, a copy made by
+`horizon/sync.sh`), `spec/` holds language-independent test cases (JSON) that the Java and Rust
+tests run against, `docs/` has the design notes ([PLAN.md](docs/PLAN.md),
 [TESTING.md](docs/TESTING.md)).
 
 Releases are built by GitHub Actions: pushing a tag `vX.Y.Z` (matching `mod_version` in

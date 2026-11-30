@@ -1,16 +1,48 @@
 # Borrowed Wings for Horizon
 
-A port of the Fabric mod (`java/`) to [Horizon](https://github.com/rdbtCVS/horizon), the Rust
-reimplementation of Minecraft 26.3, built against Horizon build
-`f1bb66f353cf67f2aa4665293fc75c8d91186fc7`. One source, two packages:
+A port of the Fabric mod in [`../java`](../java) to [Horizon](https://github.com/rdbtCVS/horizon),
+the Rust reimplementation of Minecraft, for **Minecraft 26.3**, made for Horizon build
+**nightly-2026-11-22** (`f1bb66f`, see [Horizon version](#horizon-version)). One source, two
+packages:
 
-| Folder | Package | What the player gets |
-|---|---|---|
-| `native/` | `borrowed-wings-horizon-native-<ver>+mc26.3.hmod` | Rust source; the player's launcher compiles it against the game (`horizon-native-mods/`) |
-| `wasm/` | `borrowed-wings-horizon-wasm-<ver>+mc26.3.hmod` | `mod.wasm`, runs sandboxed in the game, nothing to compile (`horizon-mods/`) |
+| Package | Folder | What's inside | Installed into |
+|---|---|---|---|
+| **WebAssembly** (recommended for players) | `wasm/` | `mod.wasm`, built here, plus its sources; runs sandboxed, nothing to compile | `horizon-mods/`, then enabled in `horizon-mods.txt` |
+| **Native** | `native/` | Rust sources; the launcher compiles them against the game | `horizon-native-mods/`, built by the launcher |
 
 Both have the same mod id (`borrowed_wings`) and behaviour; install one of them, not both.
-The WebAssembly variant is the one to recommend to players.
+
+## Horizon version
+
+Horizon has no stable mod ABI: a package is made for one Horizon build, its **pin**. Both
+packages pin **nightly-2026-11-22** (commit `f1bb66f353cf67f2aa4665293fc75c8d91186fc7`):
+
+| File | Key | Read by |
+|---|---|---|
+| `native/horizon-mod.toml` | `[native] horizon` | the launcher, which compiles the native package for this build |
+| `wasm/Cargo.toml` | `sdk` under `[package.metadata.horizon]` | `cargo horizon-mod build --wasm`, which builds `mod.wasm` against this build's SDK |
+| `native/Cargo.toml` | `sdk` under `[package.metadata.horizon]` | nobody; kept equal to the pin above |
+
+The workflows read the pin from `native/horizon-mod.toml` and fail when a `Cargo.toml` pins
+another build. The release notes name the build the way Horizon does, `nightly-<date> (<short
+sha>)`, or the short sha when no Nightly shipped it; the CHANGELOG names it for every release.
+
+**Compatibility rule:** the Horizon files of a release are made and tested for the Horizon build
+that release names. Newer builds usually work too (`cargo horizon-mod fits <file.hmod> --build
+<build>` checks a package against another build). Older builds are not supported: a mod version
+may use API calls or rely on fixes that an older build does not have.
+
+Moving the pin to a newer build (`<build>` is `nightly-YYYY-MM-DD`, `nightly` or a commit sha):
+
+```bash
+(cd horizon/native && cargo horizon-mod update --horizon <build>)   # prints what the move breaks
+(cd horizon/wasm && cargo horizon-mod update --horizon <build>)
+```
+
+Then run `horizon/sync.sh`, install `cargo-horizon-mod` of the new commit (`cargo install ... --rev <sha>`,
+and the same sha in the build commands here and in the main README), run the tests, check the
+mod in the game, and name the new build in the CHANGELOG entry of the next release. CI builds its
+`cargo-horizon-mod` from the pin by itself.
 
 ## Layout
 
@@ -87,6 +119,16 @@ against the pinned build's surface.
   controller onto `ServerHost` is compiled and checked against the API but not exercised,
   because `FakeHost` does not model abilities, XP, food, positions or effects.
 
+## Install
+
+- **WebAssembly:** put `borrowed-wings-horizon-wasm-….hmod` into `horizon-mods/` and enable it in
+  `horizon-mods.txt` (or on the Mods page).
+- **Native:** put `borrowed-wings-horizon-native-….hmod` into `horizon-native-mods/` and build it
+  in the launcher (it asks for permission to compile native code).
+
+Like the Fabric mod it belongs on the client and the server (singleplayer: just once). Without
+it on the client you can still fly on the server, but you don't see the flight timer.
+
 ## Differences from the Fabric mod
 
 Same flight rules, costs, payment modes, warnings, sinking, restrictions, combat lock, config
@@ -106,7 +148,7 @@ What differs, and why:
 | Config changes on disk need `/borrowedwings reload` | Also applied automatically when the file changes | Horizon watches registered config files (`config_reloading`); `/borrowedwings reload` still works |
 | Translations: `assets/borrowed_wings/lang` | Same files plus one key (`command.borrowed_wings.menu_unavailable`) | |
 
-Checked in the game (wasm package, Horizon nightly `f1bb66f`, singleplayer): take-off by double
+Checked in the game (wasm package, Horizon nightly-2026-11-22 (`f1bb66f`), singleplayer): take-off by double
 jump in survival, the HUD timer right of the hotbar and its warning colours, the XP costs per
 second, per block sideways and upwards, the warnings at 10 s and 5 s, sinking with slow falling,
 free fall and vanilla fall damage afterwards (`player_flyable_fall` does fire for a survival

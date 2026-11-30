@@ -1,7 +1,8 @@
 # Release: push tag vX.Y.Z -> build + tests -> GitHub release with three files attached:
 # the Fabric jar and the two Horizon packages (WebAssembly and native .hmod).
-# The release title and notes name the Minecraft version and link the required mods; the
-# changes come from the matching section in CHANGELOG.md. See docs/PLAN.md, "Publishing".
+# The release title and notes name the Minecraft version and the Horizon build, and link the
+# required mods; the changes come from the matching section in CHANGELOG.md.
+# See docs/PLAN.md, section "Releases".
 name: Release
 
 on:
@@ -30,7 +31,17 @@ jobs:
               exit 1
             fi
           done
-          echo "HORIZON_REV=$(grep '^horizon *=' horizon/native/horizon-mod.toml | cut -d'"' -f2)" >> "$GITHUB_ENV"
+      - name: Pinned Horizon build
+        run: |
+          PIN="$(grep '^horizon *=' horizon/native/horizon-mod.toml | cut -d'"' -f2)"
+          for c in horizon/*/Cargo.toml; do
+            SDK="$(grep '^sdk *=' "$c" | cut -d'"' -f2 || true)"
+            if [ -n "$SDK" ] && [ "$SDK" != "$PIN" ]; then
+              echo "$c pins sdk=$SDK, horizon/native/horizon-mod.toml pins horizon=$PIN" >&2
+              exit 1
+            fi
+          done
+          echo "HORIZON_REV=$PIN" >> "$GITHUB_ENV"
       - uses: ./.github/actions/horizon-setup
         with:
           horizon-rev: ${{ env.HORIZON_REV }}
@@ -75,11 +86,23 @@ jobs:
           ./gradlew build --console=plain
           xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest --console=plain
       - name: Release notes
+        env:
+          HORIZON_SDK_BASE: https://horizon-mirror.nikitagrimm.de
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           MC="$(grep '^minecraft_version=' java/gradle.properties | cut -d= -f2)"
           LOADER="$(grep '^loader_version=' java/gradle.properties | cut -d= -f2)"
           YACL="$(grep '^yacl_version=' java/gradle.properties | cut -d= -f2 | cut -d+ -f1)"
+          # The Horizon build the .hmod files are made for: the pin in horizon-mod.toml, named the
+          # way Horizon names builds, "nightly-<date> (<short sha>)", or the short sha when no
+          # Nightly shipped it (the date is the build's, from its SDK index, and that day's
+          # Nightly must be the same commit).
+          HORIZON_SHA="$(grep '^horizon *=' horizon/native/horizon-mod.toml | cut -d'"' -f2)"
+          HORIZON_BUILD="${HORIZON_SHA:0:7}"
+          NIGHTLY="$(curl -fsSL "$HORIZON_SDK_BASE/sdk-$HORIZON_SHA/sdk.json" | jq -r '.build.nightly // ("nightly-" + .build.date)' || true)"
+          if [ -n "$NIGHTLY" ] && [ "$(curl -fsSL "$HORIZON_SDK_BASE/$NIGHTLY/sdk.json" | jq -r '.build.commit' || true)" = "$HORIZON_SHA" ]; then
+            HORIZON_BUILD="$NIGHTLY ($HORIZON_BUILD)"
+          fi
           echo "MC=$MC" >> "$GITHUB_ENV"
           {
             echo "**Minecraft $MC** · Fabric and Horizon"
@@ -87,8 +110,11 @@ jobs:
             echo "| File | For |"
             echo "|---|---|"
             echo "| \`borrowed-wings-fabric-$VERSION+mc$MC.jar\` | Minecraft $MC, Fabric (Java edition) |"
-            echo "| \`borrowed-wings-horizon-wasm-$VERSION+mc$MC.hmod\` | Horizon $MC, WebAssembly (recommended for Horizon): into \`horizon-mods/\`, enable in \`horizon-mods.txt\` |"
+            echo "| \`borrowed-wings-horizon-wasm-$VERSION+mc$MC.hmod\` | [Horizon](https://github.com/rdbtCVS/horizon) $MC, WebAssembly (recommended for Horizon): into \`horizon-mods/\`, enable in \`horizon-mods.txt\` |"
             echo "| \`borrowed-wings-horizon-native-$VERSION+mc$MC.hmod\` | Horizon $MC, native: into \`horizon-native-mods/\`, built by the Horizon launcher |"
+            echo
+            echo "**Horizon build: $HORIZON_BUILD.** The \`.hmod\` files are made and tested for this build."
+            echo "Newer Horizon builds usually work too; older ones are not supported."
             echo
             echo "### Requirements (Fabric)"
             echo
@@ -99,14 +125,20 @@ jobs:
             echo
             echo "Install on the **client and the server** (singleplayer: just your \`mods\` folder)."
             echo
-            echo "Horizon: install **one** of the two \`.hmod\` files (same features, no config screen;"
-            echo "differences in [horizon/README.md](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/horizon/README.md))."
+            echo "### Horizon"
+            echo
+            echo "Install **one** of the two \`.hmod\` files, on the client and the server; no other mods are needed."
+            echo "Differences to the Fabric version: [horizon/README.md](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/horizon/README.md#differences-from-the-fabric-mod)."
             echo
             echo "### Changes"
+            echo
+            # The section without its Minecraft and Horizon build lines (named above already).
             awk -v v="$VERSION" '
               $0 ~ "^## \\[" v "\\]" { on = 1; next }
               on && /^## \[/ { exit }
-              on { print }
+              on && /^(Minecraft \*\*|Horizon build:)/ { next }
+              on && !body && /^$/ { next }
+              on { body = 1; print }
             ' CHANGELOG.md
           } > release-notes.md
           cat release-notes.md
