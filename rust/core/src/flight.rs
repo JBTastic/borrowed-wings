@@ -3,7 +3,7 @@
 //! Sequence: `Idle` → (start) `Flying` → (voluntarily) `Idle`, or `Flying` → (empty/restricted)
 //! `Sinking` → (after `sink_ticks` or touching the ground) `Idle` = free fall.
 
-use crate::error::{InvalidArgument, require_non_negative};
+use super::error::{InvalidArgument, require_non_negative};
 
 /// `Idle` = on the ground or in free fall, `Flying` = flying, `Sinking` = slow descent before
 /// free fall.

@@ -1,7 +1,7 @@
 //! Vanilla XP formulas (Minecraft 26.3) and the exact XP account.
 
-use crate::error::{InvalidArgument, require_non_negative};
-use crate::jmath;
+use super::error::{InvalidArgument, require_non_negative};
+use super::jmath;
 
 /// XP points needed on `level` to reach `level + 1`.
 pub fn points_for_next_level(level: i32) -> Result<i32, InvalidArgument> {

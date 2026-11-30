@@ -30,7 +30,7 @@ pub(crate) fn require_non_negative(name: &str, value: f64) -> Result<(), Invalid
     if !value.is_finite() || value < 0.0 {
         return Err(InvalidArgument::new(format!(
             "{name} must be finite and >= 0: {}",
-            crate::jmath::double_to_string(value)
+            super::jmath::double_to_string(value)
         )));
     }
     Ok(())

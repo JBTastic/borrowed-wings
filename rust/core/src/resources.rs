@@ -3,7 +3,7 @@
 use std::fmt;
 use std::str::FromStr;
 
-use crate::error::InvalidArgument;
+use super::error::InvalidArgument;
 
 /// What the flight is paid with.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

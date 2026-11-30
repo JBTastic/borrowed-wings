@@ -1,6 +1,6 @@
 //! Combat lock.
 
-use crate::error::InvalidArgument;
+use super::error::InvalidArgument;
 
 /// After damage from a living entity (and optionally after attacking one yourself) flight is
 /// locked for `lock_ticks` ticks; the tick of the hit counts. Environmental damage is not reported.

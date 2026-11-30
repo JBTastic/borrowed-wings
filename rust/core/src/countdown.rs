@@ -4,7 +4,7 @@
 //! display moves towards the estimate by a fraction of the error beyond a dead zone. Small noise
 //! is ignored, the display never jumps up, and large drops are applied at once.
 
-use crate::jmath;
+use super::jmath;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct CountdownSmoother {

@@ -1,7 +1,7 @@
 //! Remaining flight time calculation.
 
-use crate::jmath;
-use crate::resources::ResourceMode;
+use super::jmath;
+use super::resources::ResourceMode;
 
 /// Vanilla: 4.0 exhaustion = 1 saturation or hunger point.
 const EXHAUSTION_PER_POINT: f64 = 4.0;

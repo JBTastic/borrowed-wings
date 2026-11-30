@@ -1,0 +1,38 @@
+{
+  "mode": "XP",
+  "costs": {
+    "xp": {
+      "perSecond": 1.5,
+      "perBlockHorizontal": 0.15,
+      "perBlockUp": 0.25
+    },
+    "hunger": {
+      "perSecond": 0.3,
+      "perBlockHorizontal": 0.1,
+      "perBlockUp": 0.15
+    }
+  },
+  "limits": {
+    "minStartXpPoints": 7,
+    "minStartFood": 8,
+    "foodFloor": 6
+  },
+  "warnings": {
+    "firstSeconds": 10.0,
+    "secondSeconds": 5.0
+  },
+  "sinkSeconds": 3.0,
+  "combat": {
+    "lockSeconds": 5.0,
+    "attackLocks": false
+  },
+  "restrictions": {
+    "water": true,
+    "lava": true,
+    "riding": true
+  },
+  "bannedPlayers": [],
+  "hud": {
+    "enabled": true
+  }
+}

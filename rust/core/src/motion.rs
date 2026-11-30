@@ -4,9 +4,9 @@
 //! Comparing the sums of the last two blocks of `k` samples gives the final speed without knowing
 //! `a`, so the remaining time is right shortly after a change of behavior.
 
-use crate::costs::ResourceCosts;
-use crate::error::{InvalidArgument, require_non_negative};
-use crate::jmath;
+use super::costs::ResourceCosts;
+use super::error::{InvalidArgument, require_non_negative};
+use super::jmath;
 
 /// Ring buffer of the last `2 * window` movements with the final-speed prediction.
 #[derive(Debug, Clone)]
@@ -106,7 +106,13 @@ impl MotionPredictor {
             return (0..count).map(|i| self.at(samples, i)).collect();
         }
         (0..count - 2)
-            .map(|i| median(self.at(samples, i), self.at(samples, i + 1), self.at(samples, i + 2)))
+            .map(|i| {
+                median(
+                    self.at(samples, i),
+                    self.at(samples, i + 1),
+                    self.at(samples, i + 2),
+                )
+            })
             .collect()
     }
 

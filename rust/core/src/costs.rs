@@ -1,7 +1,7 @@
 //! Resource costs and the cost calculation per time step.
 
-use crate::error::{InvalidArgument, require_non_negative};
-use crate::jmath;
+use super::error::{InvalidArgument, require_non_negative};
+use super::jmath;
 
 /// Costs of one resource: per second (also while hovering), per block horizontally, per block
 /// upwards. All values are finite and `>= 0`.

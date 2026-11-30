@@ -1,11 +1,11 @@
 //! Complete mod configuration and the mutable draft for the config screen.
 
-use crate::costs::{CostConfig, ResourceCosts};
-use crate::error::{InvalidArgument, require_non_negative};
-use crate::flight::FlightRules;
-use crate::jmath;
-use crate::resources::{ResourceLimits, ResourceMode};
-use crate::uuid::Uuid;
+use super::costs::{CostConfig, ResourceCosts};
+use super::error::{InvalidArgument, require_non_negative};
+use super::flight::FlightRules;
+use super::jmath;
+use super::resources::{ResourceLimits, ResourceMode};
+use super::uuid::Uuid;
 
 const TICKS_PER_SECOND: f64 = 20.0;
 const REARM_MARGIN_SECONDS: f64 = 2.0;

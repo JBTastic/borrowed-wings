@@ -4,6 +4,10 @@
 //! shared, language-independent cases in `spec/*.json`. Floating-point operations are performed
 //! in the same order as in Java so that results match bit for bit (or within 1e-9).
 
+// JSON library under a crate-local name: modules write `super::json`, so the same files also
+// compile as a module of the Horizon mod (`horizon/src/core/`), where serde_json comes from mod_api.
+use serde_json as json;
+
 pub mod combat;
 pub mod config;
 pub mod config_codec;

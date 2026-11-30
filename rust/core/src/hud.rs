@@ -3,9 +3,9 @@
 use std::fmt;
 use std::str::FromStr;
 
-use crate::error::InvalidArgument;
-use crate::flight::FlightRules;
-use crate::jmath;
+use super::error::InvalidArgument;
+use super::flight::FlightRules;
+use super::jmath;
 
 /// Warning level of the remaining time.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

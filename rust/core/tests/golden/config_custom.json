@@ -1,0 +1,41 @@
+{
+  "mode": "XP_THEN_HUNGER",
+  "costs": {
+    "xp": {
+      "perSecond": 0.30000000000000004,
+      "perBlockHorizontal": 1e-7,
+      "perBlockUp": 12.0
+    },
+    "hunger": {
+      "perSecond": 0.0,
+      "perBlockHorizontal": 1e+20,
+      "perBlockUp": 0.5
+    }
+  },
+  "limits": {
+    "minStartXpPoints": 12,
+    "minStartFood": 9,
+    "foodFloor": 0
+  },
+  "warnings": {
+    "firstSeconds": 10.0,
+    "secondSeconds": 5.0
+  },
+  "sinkSeconds": 3.25,
+  "combat": {
+    "lockSeconds": 0.0,
+    "attackLocks": true
+  },
+  "restrictions": {
+    "water": false,
+    "lava": true,
+    "riding": false
+  },
+  "bannedPlayers": [
+    "00000000-0000-0000-0000-000000000001",
+    "123e4567-e89b-12d3-a456-426614174000"
+  ],
+  "hud": {
+    "enabled": false
+  }
+}

@@ -3,14 +3,13 @@
 //! Missing fields get their default value; invalid values fall back to the default with a
 //! warning, so a typo never keeps the server from starting. Unknown fields are ignored.
 
-use serde::Serialize;
-use serde_json::{Map, Value};
+use super::json::{self, Map, Value};
 
-use crate::config::ModConfig;
-use crate::costs::{CostConfig, ResourceCosts};
-use crate::jmath::double_to_string;
-use crate::resources::{ResourceLimits, ResourceMode};
-use crate::uuid::Uuid;
+use super::config::ModConfig;
+use super::costs::{CostConfig, ResourceCosts};
+use super::jmath::double_to_string;
+use super::resources::{ResourceLimits, ResourceMode};
+use super::uuid::Uuid;
 
 /// Parsed config plus one warning per rejected value.
 #[derive(Debug, Clone, PartialEq)]
@@ -22,9 +21,9 @@ pub struct ParseResult {
 type Obj<'a> = Option<&'a Map<String, Value>>;
 
 /// Parses the config file; never fails (problems become warnings).
-pub fn parse(json: &str) -> ParseResult {
+pub fn parse(text: &str) -> ParseResult {
     let mut w = Vec::new();
-    let root = match serde_json::from_str::<Value>(json) {
+    let root = match json::from_str::<Value>(text) {
         Ok(Value::Object(map)) => map,
         Ok(_) => {
             w.push("Config file is not valid JSON, using defaults (not a JSON object)".to_owned());
@@ -192,112 +191,147 @@ pub fn parse(json: &str) -> ParseResult {
     }
 }
 
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-struct FileCosts {
-    per_second: f64,
-    per_block_horizontal: f64,
-    per_block_up: f64,
+/// Writes the config as pretty-printed JSON (2-space indent), all fields present, in the
+/// field order of the Java writer. Built by hand (not with a derive) so the same code compiles
+/// inside the Horizon mod, where only `serde_json` is available through `mod_api`.
+pub fn write(c: &ModConfig) -> String {
+    let mut out = JsonWriter::default();
+    out.open('{');
+    out.key("mode");
+    out.string(c.mode().name());
+    out.key("costs");
+    out.open('{');
+    for (name, costs) in [("xp", &c.costs().xp), ("hunger", &c.costs().hunger)] {
+        out.key(name);
+        write_costs(&mut out, costs);
+    }
+    out.close('}');
+    out.key("limits");
+    out.open('{');
+    out.key("minStartXpPoints");
+    out.raw(&c.limits().min_start_xp_points().to_string());
+    out.key("minStartFood");
+    out.raw(&c.limits().min_start_food().to_string());
+    out.key("foodFloor");
+    out.raw(&c.limits().food_floor().to_string());
+    out.close('}');
+    out.key("warnings");
+    out.open('{');
+    out.key("firstSeconds");
+    out.number(c.warn_first_seconds());
+    out.key("secondSeconds");
+    out.number(c.warn_second_seconds());
+    out.close('}');
+    out.key("sinkSeconds");
+    out.number(c.sink_seconds());
+    out.key("combat");
+    out.open('{');
+    out.key("lockSeconds");
+    out.number(c.combat_lock_seconds());
+    out.key("attackLocks");
+    out.raw(bool_text(c.attack_locks()));
+    out.close('}');
+    out.key("restrictions");
+    out.open('{');
+    out.key("water");
+    out.raw(bool_text(c.block_in_water()));
+    out.key("lava");
+    out.raw(bool_text(c.block_in_lava()));
+    out.key("riding");
+    out.raw(bool_text(c.block_while_riding()));
+    out.close('}');
+    out.key("bannedPlayers");
+    out.open('[');
+    for id in c.banned_players() {
+        out.item();
+        out.string(&Uuid::to_string(id));
+    }
+    out.close(']');
+    out.key("hud");
+    out.open('{');
+    out.key("enabled");
+    out.raw(bool_text(c.hud_enabled()));
+    out.close('}');
+    out.close('}');
+    out.text
 }
 
-impl From<&ResourceCosts> for FileCosts {
-    fn from(r: &ResourceCosts) -> Self {
-        Self {
-            per_second: r.per_second(),
-            per_block_horizontal: r.per_block_horizontal(),
-            per_block_up: r.per_block_up(),
+fn write_costs(out: &mut JsonWriter, r: &ResourceCosts) {
+    out.open('{');
+    out.key("perSecond");
+    out.number(r.per_second());
+    out.key("perBlockHorizontal");
+    out.number(r.per_block_horizontal());
+    out.key("perBlockUp");
+    out.number(r.per_block_up());
+    out.close('}');
+}
+
+fn bool_text(b: bool) -> &'static str {
+    if b { "true" } else { "false" }
+}
+
+/// Minimal pretty printer with the layout of `serde_json::to_string_pretty`: an empty
+/// container stays on one line (`[]`), every entry on its own line, 2-space indent.
+#[derive(Default)]
+struct JsonWriter {
+    text: String,
+    /// Per open container: whether it has an entry yet.
+    filled: Vec<bool>,
+}
+
+impl JsonWriter {
+    fn open(&mut self, bracket: char) {
+        self.text.push(bracket);
+        self.filled.push(false);
+    }
+
+    fn close(&mut self, bracket: char) {
+        let filled = self.filled.pop().expect("balanced");
+        if filled {
+            self.newline();
+        }
+        self.text.push(bracket);
+    }
+
+    /// Starts the next entry of the innermost container.
+    fn item(&mut self) {
+        let last = self.filled.last_mut().expect("inside a container");
+        if *last {
+            self.text.push(',');
+        }
+        *last = true;
+        self.newline();
+    }
+
+    fn key(&mut self, key: &str) {
+        self.item();
+        self.string(key);
+        self.text.push_str(": ");
+    }
+
+    fn newline(&mut self) {
+        self.text.push('\n');
+        for _ in 0..self.filled.len() {
+            self.text.push_str("  ");
         }
     }
-}
 
-#[derive(Serialize)]
-struct FileCostConfig {
-    xp: FileCosts,
-    hunger: FileCosts,
-}
+    fn string(&mut self, s: &str) {
+        self.text
+            .push_str(&json::to_string(s).expect("a string is always serializable"));
+    }
 
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-struct FileLimits {
-    min_start_xp_points: i64,
-    min_start_food: i32,
-    food_floor: i32,
-}
+    /// Same number format as serde_json (shortest round trip, `.0` for whole numbers).
+    fn number(&mut self, v: f64) {
+        self.text.push_str(
+            &json::to_string(&v).expect("config numbers are finite and always serializable"),
+        );
+    }
 
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-struct FileWarnings {
-    first_seconds: f64,
-    second_seconds: f64,
-}
-
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-struct FileCombat {
-    lock_seconds: f64,
-    attack_locks: bool,
-}
-
-#[derive(Serialize)]
-struct FileRestrictions {
-    water: bool,
-    lava: bool,
-    riding: bool,
-}
-
-#[derive(Serialize)]
-struct FileHud {
-    enabled: bool,
-}
-
-/// Field order matches the Java writer.
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-struct File {
-    mode: &'static str,
-    costs: FileCostConfig,
-    limits: FileLimits,
-    warnings: FileWarnings,
-    sink_seconds: f64,
-    combat: FileCombat,
-    restrictions: FileRestrictions,
-    banned_players: Vec<String>,
-    hud: FileHud,
-}
-
-/// Writes the config as pretty-printed JSON (2-space indent), all fields present.
-pub fn write(c: &ModConfig) -> String {
-    let file = File {
-        mode: c.mode().name(),
-        costs: FileCostConfig {
-            xp: (&c.costs().xp).into(),
-            hunger: (&c.costs().hunger).into(),
-        },
-        limits: FileLimits {
-            min_start_xp_points: c.limits().min_start_xp_points(),
-            min_start_food: c.limits().min_start_food(),
-            food_floor: c.limits().food_floor(),
-        },
-        warnings: FileWarnings {
-            first_seconds: c.warn_first_seconds(),
-            second_seconds: c.warn_second_seconds(),
-        },
-        sink_seconds: c.sink_seconds(),
-        combat: FileCombat {
-            lock_seconds: c.combat_lock_seconds(),
-            attack_locks: c.attack_locks(),
-        },
-        restrictions: FileRestrictions {
-            water: c.block_in_water(),
-            lava: c.block_in_lava(),
-            riding: c.block_while_riding(),
-        },
-        banned_players: c.banned_players().iter().map(Uuid::to_string).collect(),
-        hud: FileHud {
-            enabled: c.hud_enabled(),
-        },
-    };
-    serde_json::to_string_pretty(&file).expect("config is always serializable (finite numbers)")
+    fn raw(&mut self, s: &str) {
+        self.text.push_str(s);
+    }
 }
 
 fn get<'a>(o: Obj<'a>, key: &str) -> Option<&'a Value> {
