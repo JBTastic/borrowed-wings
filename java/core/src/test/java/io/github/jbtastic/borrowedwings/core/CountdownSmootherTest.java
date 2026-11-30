@@ -24,7 +24,7 @@ class CountdownSmootherTest {
 		assertEquals(d.get("deadZone").getAsDouble(), s.deadZone());
 		assertEquals(d.get("snapAbsolute").getAsDouble(), s.snapAbsolute());
 		assertEquals(d.get("snapRelative").getAsDouble(), s.snapRelative());
-		assertEquals(d.get("blend").getAsDouble(), s.blend());
+		assertEquals(d.get("correctionPerSecond").getAsDouble(), s.correctionPerSecond());
 	}
 
 	@TestFactory
@@ -61,26 +61,59 @@ class CountdownSmootherTest {
 		double noise = sim.get("noise").getAsDouble();
 		int every = sim.get("updateEvery").getAsInt();
 		double maxDev = sim.get("maxDeviation").getAsDouble();
-		double maxJump = sim.get("maxJumpPerUpdate").getAsDouble();
+		double minStep = sim.get("minStepPerTick").getAsDouble();
+		double maxStep = sim.get("maxStepPerTick").getAsDouble();
 		CountdownSmoother s = new CountdownSmoother();
 		s.target(truth);
 		int updates = 0;
 		for (int tick = 1; tick <= sim.get("ticks").getAsInt(); tick++) {
 			truth -= TICK;
+			double before = s.display();
 			s.tick(TICK);
 			if (tick % every == 0) {
-				double before = s.display();
 				updates++;
 				s.target(truth + (updates % 2 == 0 ? noise : -noise));
-				double jump = Math.abs(s.display() - before);
-				if (jump > maxJump) {
-					throw new AssertionError("Tick " + tick + ": display jumped by " + jump + " s");
-				}
+			}
+			double step = before - s.display();
+			if (step < minStep - EPS || step > maxStep + EPS) {
+				throw new AssertionError("Tick " + tick + ": display dropped by " + step + " s");
 			}
 			double dev = Math.abs(s.display() - truth);
 			if (dev > maxDev) {
 				throw new AssertionError("Tick " + tick + ": deviation " + dev + " s");
 			}
 		}
+	}
+
+	@TestFactory
+	Stream<DynamicTest> settlesAfterBehaviorChange() {
+		JsonObject sim = SPEC.getAsJsonObject("settleSimulation");
+		int every = sim.get("updateEvery").getAsInt();
+		int settle = sim.get("settleTicks").getAsInt();
+		double limit = SPEC.getAsJsonObject("defaults").get("deadZone").getAsDouble() + 0.1;
+		List<DynamicTest> tests = new ArrayList<>();
+		for (JsonElement el : sim.getAsJsonArray("cases")) {
+			JsonObject c = el.getAsJsonObject();
+			double start = c.get("start").getAsDouble();
+			double truth0 = c.get("truth").getAsDouble();
+			tests.add(DynamicTest.dynamicTest(start + " -> " + truth0, () -> {
+				CountdownSmoother s = new CountdownSmoother();
+				s.target(start);
+				double truth = truth0;
+				s.target(truth);
+				for (int tick = 1; tick <= settle; tick++) {
+					truth -= TICK;
+					s.tick(TICK);
+					if (tick % every == 0) {
+						s.target(truth);
+					}
+				}
+				double dev = Math.abs(s.display() - truth);
+				if (dev > limit) {
+					throw new AssertionError("after " + settle + " ticks still " + dev + " s off");
+				}
+			}));
+		}
+		return tests.stream();
 	}
 }

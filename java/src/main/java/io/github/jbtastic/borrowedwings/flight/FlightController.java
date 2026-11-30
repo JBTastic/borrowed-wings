@@ -154,10 +154,9 @@ public final class FlightController {
 
 		double hungerAvailable = Remaining.hungerAvailable(food.getFoodLevel(), food.getSaturationLevel(),
 				((FoodDataAccessor) food).borrowedWings$getExhaustion(), settings.limits().foodFloor());
-		// Until measurements are available, use the hover consumption from the config
-		double xpRate = f.xpRate.ratePerSecond() > 0 ? f.xpRate.ratePerSecond() : settings.costs().xp().perSecond();
-		double hungerRate = f.hungerRate.ratePerSecond() > 0 ? f.hungerRate.ratePerSecond()
-				: settings.costs().hunger().perSecond();
+		// Consumption predicted from the movement (hover consumption until there are samples)
+		double xpRate = f.motion.ratePerSecond(settings.costs().xp());
+		double hungerRate = f.motion.ratePerSecond(settings.costs().hunger());
 		double remaining = Remaining.seconds(settings.mode(), f.account.available(), hungerAvailable, xpRate, hungerRate);
 
 		FlightOutput out = f.session.tick(new FlightInput(abilities.flying, canStart, plan.empty(), remaining,
@@ -170,8 +169,7 @@ public final class FlightController {
 		if (out.phase() == FlightPhase.FLYING) {
 			f.flightTicks++;
 			if (f.flightTicks > START_TICKS_IGNORED) {
-				f.xpRate.add(xpCost);
-				f.hungerRate.add(hungerCost);
+				f.motion.add(horizontal, dy);
 			}
 			if (plan.xp() > 0) {
 				long before = f.account.points();
@@ -223,8 +221,7 @@ public final class FlightController {
 	private static void onEvent(ServerPlayer player, PlayerFlight f, FlightEvent event, double remaining) {
 		switch (event) {
 			case STARTED -> {
-				f.xpRate.reset();
-				f.hungerRate.reset();
+				f.motion.reset();
 				f.flightTicks = 0;
 			}
 			case STOPPED -> {

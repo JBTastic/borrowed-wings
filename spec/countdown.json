@@ -1,10 +1,39 @@
 {
-  "description": "Smoothed HUD countdown on the client. tick(n) = n ticks of 0.05 s each: the display counts down in real time (not below 0). target(x) = new estimate from the server: a difference <= deadZone is ignored; a difference larger than max(snapAbsolute, snapRelative * x) is applied immediately; in between, (difference - deadZone) * blend is corrected. The display never jumps UP, it always adjusts gradually ((difference - deadZone) * blend), so a countdown does not jump up but still swings over within a few seconds after a change in behavior (traveling -> hovering). Downwards, a large jump is applied immediately. Infinity/NaN is applied directly.",
+  "description": "Smoothed HUD countdown on the client. tick(n) = n ticks of 0.05 s each. The display and the last server estimate (target) both count down in real time (not below 0). target(x) = new estimate from the server: only stores x; if x is lower than the display by more than max(snapAbsolute, snapRelative * x), the display jumps to x at once. Infinity/NaN (or the first value) is applied directly. On every tick, after counting down: error = target - display; if |error| > deadZone, the display moves by (error - sign(error) * deadZone) * correctionPerSecond * dt. So small noise is ignored, the display never jumps up, and after a change in behavior it settles on the new estimate within about 2 s while still counting down 1 s per second.",
   "defaults": {
     "deadZone": 1.0,
     "snapAbsolute": 3.0,
     "snapRelative": 0.1,
-    "blend": 0.3
+    "correctionPerSecond": 3.0
+  },
+  "noiseSimulation": {
+    "description": "The true remaining time drops 1 s per s; every 10 ticks the server reports a value with +-0.8 s noise (alternating). The display may deviate from the true time by at most 1 s and must drop between 0 and 0.1 s every tick.",
+    "start": 400.0,
+    "noise": 0.8,
+    "updateEvery": 10,
+    "ticks": 600,
+    "maxDeviation": 1.0,
+    "minStepPerTick": 0.0,
+    "maxStepPerTick": 0.1
+  },
+  "settleSimulation": {
+    "description": "Behavior change: the display shows 'start' but the true remaining time is 'truth' (both dropping 1 s per s, server reports every 10 ticks without noise). After 'settleTicks' the display must be within deadZone + 0.1 s of the truth.",
+    "cases": [
+      {
+        "start": 930.0,
+        "truth": 900.0
+      },
+      {
+        "start": 400.0,
+        "truth": 430.0
+      },
+      {
+        "start": 420.0,
+        "truth": 412.0
+      }
+    ],
+    "updateEvery": 10,
+    "settleTicks": 40
   },
   "scenarios": [
     {
@@ -24,7 +53,7 @@
         ],
         [
           "expect",
-          99.5
+          99.50000000000003
         ],
         [
           "target",
@@ -32,7 +61,7 @@
         ],
         [
           "expect",
-          99.5
+          99.50000000000003
         ],
         [
           "tick",
@@ -40,7 +69,7 @@
         ],
         [
           "expect",
-          99.0
+          99.00000000000006
         ]
       ]
     },
@@ -60,21 +89,29 @@
           100.3
         ],
         [
+          "tick",
+          1
+        ],
+        [
           "expect",
-          99.5
+          99.45000000000003
         ],
         [
           "target",
-          98.9
+          98.6
+        ],
+        [
+          "tick",
+          1
         ],
         [
           "expect",
-          99.5
+          99.40000000000003
         ]
       ]
     },
     {
-      "name": "medium difference partially corrected",
+      "name": "a target update alone never moves the display (except a large drop)",
       "steps": [
         [
           "target",
@@ -86,7 +123,7 @@
         ],
         [
           "expect",
-          100.3
+          100.0
         ],
         [
           "target",
@@ -94,12 +131,86 @@
         ],
         [
           "expect",
-          99.61
+          100.0
         ]
       ]
     },
     {
-      "name": "large jump is applied",
+      "name": "lower estimate: display follows within about 2 s",
+      "steps": [
+        [
+          "target",
+          100.0
+        ],
+        [
+          "target",
+          95.0
+        ],
+        [
+          "tick",
+          1
+        ],
+        [
+          "expect",
+          99.35000000000001
+        ],
+        [
+          "tick",
+          19
+        ],
+        [
+          "expect",
+          95.15503812433812
+        ],
+        [
+          "tick",
+          20
+        ],
+        [
+          "expect",
+          94.00600920499967
+        ]
+      ]
+    },
+    {
+      "name": "higher estimate: display rises smoothly within about 2 s",
+      "steps": [
+        [
+          "target",
+          100.0
+        ],
+        [
+          "target",
+          110.0
+        ],
+        [
+          "tick",
+          1
+        ],
+        [
+          "expect",
+          101.3
+        ],
+        [
+          "tick",
+          19
+        ],
+        [
+          "expect",
+          107.65116422023942
+        ],
+        [
+          "tick",
+          20
+        ],
+        [
+          "expect",
+          106.98647928875108
+        ]
+      ]
+    },
+    {
+      "name": "large drop is applied immediately",
       "steps": [
         [
           "target",
@@ -116,7 +227,7 @@
       ]
     },
     {
-      "name": "large jump up is smoothed",
+      "name": "large rise is not applied immediately",
       "steps": [
         [
           "target",
@@ -128,32 +239,23 @@
         ],
         [
           "expect",
-          114.7
-        ],
-        [
-          "target",
-          150.0
-        ],
-        [
-          "expect",
-          124.99
-        ]
-      ]
-    },
-    {
-      "name": "medium rise smoothed",
-      "steps": [
-        [
-          "target",
           100.0
         ],
         [
-          "target",
-          106.0
+          "tick",
+          1
         ],
         [
           "expect",
-          101.5
+          107.3
+        ],
+        [
+          "tick",
+          39
+        ],
+        [
+          "expect",
+          146.92638723875487
         ]
       ]
     },
@@ -204,6 +306,27 @@
       ]
     },
     {
+      "name": "target reaches 0",
+      "steps": [
+        [
+          "target",
+          2.0
+        ],
+        [
+          "target",
+          0.5
+        ],
+        [
+          "tick",
+          20
+        ],
+        [
+          "expect",
+          0.5911716218448066
+        ]
+      ]
+    },
+    {
       "name": "before the first value",
       "steps": [
         [
@@ -220,14 +343,5 @@
         ]
       ]
     }
-  ],
-  "noiseSimulation": {
-    "description": "The true remaining time drops 1 s per s; every 10 ticks the server reports a value with +-2 s noise (alternating). The display may deviate from the true time by at most 2 s and jump by at most 0.6 s on an update.",
-    "start": 400.0,
-    "noise": 2.0,
-    "updateEvery": 10,
-    "ticks": 600,
-    "maxDeviation": 2.0,
-    "maxJumpPerUpdate": 0.6
-  }
+  ]
 }

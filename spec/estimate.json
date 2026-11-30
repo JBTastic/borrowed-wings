@@ -1,65 +1,5 @@
 {
-  "description": "Remaining time estimate. Consumption = mean cost of the last 'window' ticks (or fewer, as long as there are not that many yet) * 20 ticks/s. Hunger available = 4 * (saturation + hunger - floor) - exhaustion, but 0 if hunger <= floor. Remaining time: XP or HUNGER = available / consumption; *_THEN_* = sum of both; BOTH = minimum. Consumption 0 = infinite.",
-  "rates": [
-    {
-      "name": "full, hovering",
-      "window": 40,
-      "samples": [
-        [
-          0.075,
-          40
-        ]
-      ],
-      "expect": 1.5
-    },
-    {
-      "name": "half full",
-      "window": 40,
-      "samples": [
-        [
-          0.075,
-          20
-        ]
-      ],
-      "expect": 1.5
-    },
-    {
-      "name": "old value drops out",
-      "window": 40,
-      "samples": [
-        [
-          0.075,
-          40
-        ],
-        [
-          0.15,
-          40
-        ]
-      ],
-      "expect": 3.0
-    },
-    {
-      "name": "mixed in the window",
-      "window": 40,
-      "samples": [
-        [
-          0.075,
-          20
-        ],
-        [
-          0.15,
-          20
-        ]
-      ],
-      "expect": 2.25
-    },
-    {
-      "name": "no samples",
-      "window": 40,
-      "samples": [],
-      "expect": 0.0
-    }
-  ],
+  "description": "Remaining time estimate. Consumption is predicted from the movement per tick (see 'motion'): the predicted steady movement per tick (horizontal, vertical) is turned into a cost per second with the cost model (1 s, horizontal * 20, vertical * 20). Hunger available = 4 * (saturation + hunger - floor) - exhaustion, but 0 if hunger <= floor. Remaining time: XP or HUNGER = available / consumption; *_THEN_* = sum of both; BOTH = minimum. Consumption 0 = infinite.",
   "hungerAvailable": [
     {
       "food": 20,
@@ -156,13 +96,445 @@
     }
   ],
   "hoverSimulation": {
-    "description": "Hovering: charge and measure the cost every tick, remaining time from available XP. After settling, the remaining time must drop evenly by about 0.05 s per tick (no jumping in 0.67 s steps).",
+    "description": "Hovering: charge the hover cost every tick and predict the consumption from the (zero) movement, remaining time from available XP. After settling, the remaining time must drop evenly by about 0.05 s per tick (no jumping in 0.67 s steps).",
     "startPoints": 1395,
-    "costPerTick": 0.075,
-    "window": 100,
     "warmupTicks": 100,
     "ticks": 300,
     "minStepSeconds": 0.049,
-    "maxStepSeconds": 0.051
+    "maxStepSeconds": 0.051,
+    "perSecond": 1.5
+  },
+  "motion": {
+    "description": "Steady movement prediction. While flying, the speed approaches its final value geometrically: d(n+1) = f * d(n) + a (f = friction: horizontalFriction sideways, verticalFriction up/down; a depends on the keys held). From the last 2k samples (k = min(window, floor(count / 2))): early = sum of the older k, late = sum of the newer k, f^k = f multiplied k times, prediction = (late - f^k * early) / (k * (1 - f^k)). This is the final speed the player is heading for, so the remaining time is right after about 1 s instead of after the acceleration. If k < minWindow: mean of all samples (0 without samples). Horizontal is never below 0; vertical may be negative (sinking costs nothing). Sums are added in chronological order.",
+    "defaults": {
+      "window": 10,
+      "minWindow": 5,
+      "horizontalFriction": 0.91,
+      "verticalFriction": 0.6
+    },
+    "cases": [
+      {
+        "name": "no samples",
+        "horizontal": [],
+        "vertical": [],
+        "expectHorizontal": 0.0,
+        "expectVertical": 0.0
+      },
+      {
+        "name": "hovering",
+        "horizontal": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "vertical": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "expectHorizontal": 0.0,
+        "expectVertical": 0.0
+      },
+      {
+        "name": "few samples: mean",
+        "horizontal": [
+          0.3,
+          0.3,
+          0.3,
+          0.3,
+          0.3
+        ],
+        "vertical": [
+          0.1,
+          0.2,
+          0.3,
+          0.0,
+          0.0
+        ],
+        "expectHorizontal": 0.3,
+        "expectVertical": 0.12000000000000002
+      },
+      {
+        "name": "accelerating forward from rest: terminal speed",
+        "horizontal": [
+          0.0,
+          0.049,
+          0.09359,
+          0.1341669,
+          0.171091879,
+          0.20469360989000002,
+          0.23527118499990002,
+          0.263096778349909,
+          0.2884180682984172,
+          0.31146044215155966,
+          0.3324290023579193,
+          0.35151039214570656,
+          0.36887445685259296,
+          0.3846757557358596,
+          0.39905493771963224,
+          0.41213999332486534,
+          0.42404739392562746,
+          0.43488312847232097,
+          0.4447436469098121,
+          0.453716718687929
+        ],
+        "vertical": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "expectHorizontal": 0.5444444444444445,
+        "expectVertical": 0.0
+      },
+      {
+        "name": "sprinting after 12 samples",
+        "horizontal": [
+          0.0,
+          0.098,
+          0.18718,
+          0.2683338,
+          0.342183758,
+          0.40938721978000003,
+          0.47054236999980004,
+          0.526193556699818,
+          0.5768361365968344,
+          0.6229208843031193,
+          0.6648580047158386,
+          0.7030207842914131
+        ],
+        "vertical": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "expectHorizontal": 1.0888888888888892,
+        "expectVertical": 0.0
+      },
+      {
+        "name": "climbing from rest: terminal speed",
+        "horizontal": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "vertical": [
+          0.0,
+          0.15,
+          0.24,
+          0.294,
+          0.32639999999999997,
+          0.34584,
+          0.357504,
+          0.3645024,
+          0.36870144,
+          0.371220864,
+          0.3727325184,
+          0.37363951104,
+          0.37418370662399997,
+          0.3745102239744,
+          0.37470613438463996,
+          0.374823680630784,
+          0.3748942083784704,
+          0.3749365250270822,
+          0.3749619150162493,
+          0.37497714900974954
+        ],
+        "expectHorizontal": 0.0,
+        "expectVertical": 0.37499999999999994
+      },
+      {
+        "name": "sinking down",
+        "horizontal": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "vertical": [
+          0.0,
+          -0.15,
+          -0.24,
+          -0.294,
+          -0.32639999999999997,
+          -0.34584,
+          -0.357504,
+          -0.3645024,
+          -0.36870144,
+          -0.371220864,
+          -0.3727325184,
+          -0.37363951104,
+          -0.37418370662399997,
+          -0.3745102239744,
+          -0.37470613438463996,
+          -0.374823680630784,
+          -0.3748942083784704,
+          -0.3749365250270822,
+          -0.3749619150162493,
+          -0.37497714900974954
+        ],
+        "expectHorizontal": 0.0,
+        "expectVertical": -0.37499999999999994
+      },
+      {
+        "name": "keys released: slowing down to 0",
+        "horizontal": [
+          0.5444444444444444,
+          0.4954444444444444,
+          0.45085444444444445,
+          0.4102775444444445,
+          0.3733525654444445,
+          0.3397508345544445,
+          0.3091732594445445,
+          0.2813476660945355,
+          0.2560263761460273,
+          0.23298400229288485,
+          0.21201544208652523,
+          0.19293405229873797,
+          0.17556998759185155,
+          0.1597686887085849,
+          0.14538950672481227,
+          0.13230445111957917,
+          0.12039705051881705,
+          0.10956131597212351,
+          0.0997007975346324,
+          0.09072772575651548
+        ],
+        "vertical": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "expectHorizontal": 3.6365946025411494e-17,
+        "expectVertical": 0.0
+      },
+      {
+        "name": "uneven packets: alternating 0 and 1",
+        "horizontal": [
+          0.0,
+          1.0,
+          0.0,
+          1.0,
+          0.0,
+          1.0,
+          0.0,
+          1.0,
+          0.0,
+          1.0,
+          0.0,
+          1.0,
+          0.0,
+          1.0,
+          0.0,
+          1.0,
+          0.0,
+          1.0,
+          0.0,
+          1.0
+        ],
+        "vertical": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "expectHorizontal": 0.49999999999999994,
+        "expectVertical": 0.0
+      },
+      {
+        "name": "steady travel",
+        "horizontal": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5
+        ],
+        "vertical": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "expectHorizontal": 0.49999999999999994,
+        "expectVertical": 0.0
+      }
+    ]
   }
 }

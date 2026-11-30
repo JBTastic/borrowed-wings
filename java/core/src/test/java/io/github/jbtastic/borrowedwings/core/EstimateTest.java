@@ -22,35 +22,56 @@ class EstimateTest {
 		return out;
 	}
 
+	private static List<Double> values(JsonObject c, String key) {
+		List<Double> out = new ArrayList<>();
+		for (JsonElement e : c.getAsJsonArray(key)) {
+			out.add(e.getAsDouble());
+		}
+		return out;
+	}
+
+	@org.junit.jupiter.api.Test
+	void motionDefaultsMatchSpec() {
+		JsonObject d = SPEC.getAsJsonObject("motion").getAsJsonObject("defaults");
+		assertEquals(d.get("window").getAsInt(), MotionPredictor.DEFAULT_WINDOW);
+		assertEquals(d.get("minWindow").getAsInt(), MotionPredictor.MIN_WINDOW);
+		assertEquals(d.get("horizontalFriction").getAsDouble(), MotionPredictor.HORIZONTAL_FRICTION);
+		assertEquals(d.get("verticalFriction").getAsDouble(), MotionPredictor.VERTICAL_FRICTION);
+	}
+
 	@TestFactory
-	Stream<DynamicTest> rates() {
-		return list("rates").stream().map(c -> DynamicTest.dynamicTest(c.get("name").getAsString(), () -> {
-			RateEstimator est = new RateEstimator(c.get("window").getAsInt());
-			for (JsonElement s : c.getAsJsonArray("samples")) {
-				double v = s.getAsJsonArray().get(0).getAsDouble();
-				int n = s.getAsJsonArray().get(1).getAsInt();
-				for (int i = 0; i < n; i++) {
-					est.add(v);
+	Stream<DynamicTest> motion() {
+		List<DynamicTest> tests = new ArrayList<>();
+		for (JsonElement el : SPEC.getAsJsonObject("motion").getAsJsonArray("cases")) {
+			JsonObject c = el.getAsJsonObject();
+			tests.add(DynamicTest.dynamicTest(c.get("name").getAsString(), () -> {
+				MotionPredictor p = new MotionPredictor();
+				List<Double> h = values(c, "horizontal");
+				List<Double> v = values(c, "vertical");
+				for (int i = 0; i < h.size(); i++) {
+					p.add(h.get(i), v.get(i));
 				}
-			}
-			assertEquals(Spec.num(c.get("expect")), est.ratePerSecond(), EPS);
-		}));
+				assertEquals(Spec.num(c.get("expectHorizontal")), p.horizontal(), EPS, "horizontal");
+				assertEquals(Spec.num(c.get("expectVertical")), p.vertical(), EPS, "vertical");
+			}));
+		}
+		return tests.stream();
 	}
 
 	@org.junit.jupiter.api.Test
 	void hoverCountsDownEvenly() {
 		JsonObject sim = SPEC.getAsJsonObject("hoverSimulation");
 		XpAccount account = new XpAccount(sim.get("startPoints").getAsLong());
-		RateEstimator rate = new RateEstimator(sim.get("window").getAsInt());
-		double cost = sim.get("costPerTick").getAsDouble();
+		MotionPredictor motion = new MotionPredictor();
+		ResourceCosts costs = new ResourceCosts(sim.get("perSecond").getAsDouble(), 0.15, 0.25);
 		int warmup = sim.get("warmupTicks").getAsInt();
 		double min = sim.get("minStepSeconds").getAsDouble();
 		double max = sim.get("maxStepSeconds").getAsDouble();
 		double previous = Double.NaN;
 		for (int tick = 0; tick < warmup + sim.get("ticks").getAsInt(); tick++) {
-			account.charge(cost);
-			rate.add(cost);
-			double remaining = Remaining.seconds(ResourceMode.XP, account.available(), 0, rate.ratePerSecond(), 0);
+			account.charge(CostModel.cost(costs, 0.05, 0, 0));
+			motion.add(0, 0);
+			double remaining = Remaining.seconds(ResourceMode.XP, account.available(), 0, motion.ratePerSecond(costs), 0);
 			if (tick > warmup) {
 				double step = previous - remaining;
 				if (step < min || step > max) {
