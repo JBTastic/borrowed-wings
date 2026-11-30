@@ -14,9 +14,9 @@
 	"icon": "assets/borrowed_wings/icon.png",
 	"environment": "*",
 	"entrypoints": {
-		"main": ["io.github.jbtastic.borrowedwings.BorrowedWings"],
-		"client": ["io.github.jbtastic.borrowedwings.client.BorrowedWingsClient"],
-		"modmenu": ["io.github.jbtastic.borrowedwings.client.BorrowedWingsModMenu"]
+		"main": ["de.jbtastic.borrowedwings.BorrowedWings"],
+		"client": ["de.jbtastic.borrowedwings.client.BorrowedWingsClient"],
+		"modmenu": ["de.jbtastic.borrowedwings.client.BorrowedWingsModMenu"]
 	},
 	"mixins": ["borrowed_wings.mixins.json"],
 	"suggests": {

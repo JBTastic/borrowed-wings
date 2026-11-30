@@ -6,20 +6,20 @@
 	"environment": "*",
 	"entrypoints": {
 		"fabric-gametest": [
-			"io.github.jbtastic.borrowedwings.gametest.XpGameTest",
-			"io.github.jbtastic.borrowedwings.gametest.FlightGameTest",
-			"io.github.jbtastic.borrowedwings.gametest.RestrictionGameTest",
-			"io.github.jbtastic.borrowedwings.gametest.CommandGameTest",
-			"io.github.jbtastic.borrowedwings.gametest.CommandDisplayGameTest"
+			"de.jbtastic.borrowedwings.gametest.XpGameTest",
+			"de.jbtastic.borrowedwings.gametest.FlightGameTest",
+			"de.jbtastic.borrowedwings.gametest.RestrictionGameTest",
+			"de.jbtastic.borrowedwings.gametest.CommandGameTest",
+			"de.jbtastic.borrowedwings.gametest.CommandDisplayGameTest"
 		],
 		"fabric-client-gametest": [
-			"io.github.jbtastic.borrowedwings.gametest.SmokeClientGameTest",
-			"io.github.jbtastic.borrowedwings.gametest.FlightClientGameTest",
-			"io.github.jbtastic.borrowedwings.gametest.TimerConvergenceClientGameTest",
-			"io.github.jbtastic.borrowedwings.gametest.ScreenshotClientGameTest",
-			"io.github.jbtastic.borrowedwings.gametest.ConfigScreenClientGameTest",
-			"io.github.jbtastic.borrowedwings.gametest.DedicatedServerClientGameTest",
-			"io.github.jbtastic.borrowedwings.gametest.MenuCommandClientGameTest"
+			"de.jbtastic.borrowedwings.gametest.SmokeClientGameTest",
+			"de.jbtastic.borrowedwings.gametest.FlightClientGameTest",
+			"de.jbtastic.borrowedwings.gametest.TimerConvergenceClientGameTest",
+			"de.jbtastic.borrowedwings.gametest.ScreenshotClientGameTest",
+			"de.jbtastic.borrowedwings.gametest.ConfigScreenClientGameTest",
+			"de.jbtastic.borrowedwings.gametest.DedicatedServerClientGameTest",
+			"de.jbtastic.borrowedwings.gametest.MenuCommandClientGameTest"
 		]
 	}
 }
