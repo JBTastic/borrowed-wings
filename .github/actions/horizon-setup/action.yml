@@ -12,7 +12,7 @@ runs:
     - name: Rust toolchain of the SDK
       shell: bash
       run: |
-        rustup toolchain install 1.99.1 --profile minimal --component clippy,rustfmt
+        rustup toolchain install 1.99.1 --profile minimal --component clippy,rustfmt,rust-src --target wasm32-unknown-unknown
         echo "RUSTUP_TOOLCHAIN=1.99.1" >> "$GITHUB_ENV"
     - name: Cache cargo-horizon-mod
       id: cache
