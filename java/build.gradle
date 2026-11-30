@@ -126,3 +126,13 @@ def checkNestedModIds = tasks.register('checkNestedModIds') {
 	}
 }
 tasks.named('build') { dependsOn checkNestedModIds }
+
+// Client tests must never open a window on the desktop. Minecraft uses SDL, which picks Wayland
+// whenever WAYLAND_DISPLAY is set and then ignores xvfb's DISPLAY. Forcing X11 keeps the window
+// inside xvfb. runProductionClientGameTest has no environment setting: use ./client-tests.sh.
+tasks.withType(JavaExec).configureEach {
+	if (name.toLowerCase().contains('client')) {
+		environment('SDL_VIDEODRIVER', 'x11')
+		environment.remove('WAYLAND_DISPLAY')
+	}
+}

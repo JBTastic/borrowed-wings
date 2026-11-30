@@ -153,12 +153,15 @@ Tests:
 
 ```bash
 ./gradlew build                          # unit tests (JUnit) + server game tests
-xvfb-run -a ./gradlew runClientGameTest  # client game tests without a window (Linux, needs xvfb)
-./gradlew runProductionClientGameTest    # starts the finished jar with its dependencies
+./client-tests.sh                        # client game tests in a virtual display (Linux, needs xvfb)
+./client-tests.sh runProductionClientGameTest  # the finished jar with its dependencies
 ```
 
 README screenshots are made by a client game test:
-`BW_SCREENSHOTS=$PWD/../docs/images xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest`.
+`BW_SCREENSHOTS=$PWD/../docs/images ./client-tests.sh`.
+
+`client-tests.sh` removes `WAYLAND_DISPLAY` and forces SDL to X11: Minecraft uses SDL, which
+otherwise opens the game window on the Wayland desktop even under xvfb.
 
 Horizon variants (needs Rust and `cargo-horizon-mod` of the pinned Horizon build, see
 [horizon/README.md](horizon/README.md)):
