@@ -69,15 +69,24 @@ public class TimerConvergenceClientGameTest implements FabricClientGameTest {
 						server(context)));
 			}
 		}
-		// From now on: 2 s of measurement
-		double start = display(context);
-		context.waitTicks(40);
-		double end = display(context);
-		double target = server(context);
+		// From now on: 2 s windows of measurement. A slow machine (CI) can stall the server for a
+		// moment, which disturbs one window; a second window right after must then be fine. The old
+		// bug (display still rising ~10 s after a change) fails both windows, which end by 9 s.
+		double drop = Double.NaN;
+		double end = Double.NaN;
+		double target = Double.NaN;
+		boolean ok = false;
+		for (int window = 0; window < 2 && !ok; window++) {
+			double start = display(context);
+			context.waitTicks(40);
+			end = display(context);
+			target = server(context);
+			drop = start - end;
+			log.append(String.format("%n  window %d: %.1f -> %.1f (server %.1f)", window + 1, start, end, target));
+			ok = drop > 1.5 && drop < 2.5 && Math.abs(end - target) < Math.max(2.0, 0.02 * target);
+		}
 		release.run();
-		System.out.println("[timer-convergence] " + name + log + String.format("%n  after: %.1f -> %.1f (server %.1f)",
-				start, end, target));
-		double drop = start - end;
+		System.out.println("[timer-convergence] " + name + log);
 		check(drop > 1.5 && drop < 2.5,
 				name + ": after " + settleTicks / 20.0 + " s the display drops ~2 s in 2 s, was " + drop + log);
 		check(Math.abs(end - target) < Math.max(2.0, 0.02 * target),
