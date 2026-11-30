@@ -28,11 +28,19 @@ pub fn parse(json: &str) -> ParseResult {
         Ok(Value::Object(map)) => map,
         Ok(_) => {
             w.push("Config file is not valid JSON, using defaults (not a JSON object)".to_owned());
-            return ParseResult { config: ModConfig::default(), warnings: w };
+            return ParseResult {
+                config: ModConfig::default(),
+                warnings: w,
+            };
         }
         Err(e) => {
-            w.push(format!("Config file is not valid JSON, using defaults ({e})"));
-            return ParseResult { config: ModConfig::default(), warnings: w };
+            w.push(format!(
+                "Config file is not valid JSON, using defaults ({e})"
+            ));
+            return ParseResult {
+                config: ModConfig::default(),
+                warnings: w,
+            };
         }
     };
     let root = Some(&root);
@@ -41,7 +49,12 @@ pub fn parse(json: &str) -> ParseResult {
     let mode = read_mode(root, d.mode(), &mut w);
 
     let costs = object(root, "costs", "costs", &mut w);
-    let xp = read_costs(object(costs, "xp", "costs.xp", &mut w), &d.costs().xp, "costs.xp", &mut w);
+    let xp = read_costs(
+        object(costs, "xp", "costs.xp", &mut w),
+        &d.costs().xp,
+        "costs.xp",
+        &mut w,
+    );
     let hunger = read_costs(
         object(costs, "hunger", "costs.hunger", &mut w),
         &d.costs().hunger,
@@ -109,12 +122,29 @@ pub fn parse(json: &str) -> ParseResult {
         "combat.lockSeconds",
         &mut w,
     );
-    let attack_locks =
-        read_bool(combat, "attackLocks", d.attack_locks(), "combat.attackLocks", &mut w);
+    let attack_locks = read_bool(
+        combat,
+        "attackLocks",
+        d.attack_locks(),
+        "combat.attackLocks",
+        &mut w,
+    );
 
     let restrictions = object(root, "restrictions", "restrictions", &mut w);
-    let water = read_bool(restrictions, "water", d.block_in_water(), "restrictions.water", &mut w);
-    let lava = read_bool(restrictions, "lava", d.block_in_lava(), "restrictions.lava", &mut w);
+    let water = read_bool(
+        restrictions,
+        "water",
+        d.block_in_water(),
+        "restrictions.water",
+        &mut w,
+    );
+    let lava = read_bool(
+        restrictions,
+        "lava",
+        d.block_in_lava(),
+        "restrictions.lava",
+        &mut w,
+    );
     let riding = read_bool(
         restrictions,
         "riding",
@@ -149,11 +179,17 @@ pub fn parse(json: &str) -> ParseResult {
     // Only an absurdly large sinkSeconds (ticks overflowing an int) can still be rejected here;
     // Java would throw in that case, we fall back to the default sink duration instead.
     let config = build(sink).unwrap_or_else(|e| {
-        w.push(format!("sinkSeconds invalid ({e}), using {}", double_to_string(d.sink_seconds())));
+        w.push(format!(
+            "sinkSeconds invalid ({e}), using {}",
+            double_to_string(d.sink_seconds())
+        ));
         sink = d.sink_seconds();
         build(sink).expect("all other values are validated")
     });
-    ParseResult { config, warnings: w }
+    ParseResult {
+        config,
+        warnings: w,
+    }
 }
 
 #[derive(Serialize)]
@@ -257,7 +293,9 @@ pub fn write(c: &ModConfig) -> String {
             riding: c.block_while_riding(),
         },
         banned_players: c.banned_players().iter().map(Uuid::to_string).collect(),
-        hud: FileHud { enabled: c.hud_enabled() },
+        hud: FileHud {
+            enabled: c.hud_enabled(),
+        },
     };
     serde_json::to_string_pretty(&file).expect("config is always serializable (finite numbers)")
 }
@@ -292,7 +330,13 @@ fn read_mode(o: Obj<'_>, def: ResourceMode, w: &mut Vec<String>) -> ResourceMode
 }
 
 fn read_costs(o: Obj<'_>, def: &ResourceCosts, path: &str, w: &mut Vec<String>) -> ResourceCosts {
-    let per_second = read_double(o, "perSecond", def.per_second(), &format!("{path}.perSecond"), w);
+    let per_second = read_double(
+        o,
+        "perSecond",
+        def.per_second(),
+        &format!("{path}.perSecond"),
+        w,
+    );
     let per_block_horizontal = read_double(
         o,
         "perBlockHorizontal",
@@ -300,8 +344,13 @@ fn read_costs(o: Obj<'_>, def: &ResourceCosts, path: &str, w: &mut Vec<String>) 
         &format!("{path}.perBlockHorizontal"),
         w,
     );
-    let per_block_up =
-        read_double(o, "perBlockUp", def.per_block_up(), &format!("{path}.perBlockUp"), w);
+    let per_block_up = read_double(
+        o,
+        "perBlockUp",
+        def.per_block_up(),
+        &format!("{path}.perBlockUp"),
+        w,
+    );
     ResourceCosts::new(per_second, per_block_horizontal, per_block_up)
         .expect("read_double only returns finite values >= 0")
 }
@@ -335,7 +384,9 @@ fn read_long(o: Obj<'_>, key: &str, def: i64, path: &str, w: &mut Vec<String>) -
     {
         return v as i64;
     }
-    w.push(format!("{path} must be a whole number (was {e}), using {def}"));
+    w.push(format!(
+        "{path} must be a whole number (was {e}), using {def}"
+    ));
     def
 }
 
@@ -346,7 +397,9 @@ fn read_bool(o: Obj<'_>, key: &str, def: bool, path: &str, w: &mut Vec<String>) 
     if let Some(b) = e.as_bool() {
         return b;
     }
-    w.push(format!("{path} must be true or false (was {e}), using {def}"));
+    w.push(format!(
+        "{path} must be true or false (was {e}), using {def}"
+    ));
     def
 }
 

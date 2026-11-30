@@ -63,7 +63,11 @@ pub struct Charge {
 }
 
 impl Charge {
-    const EMPTY: Charge = Charge { xp: 0.0, hunger: 0.0, empty: true };
+    const EMPTY: Charge = Charge {
+        xp: 0.0,
+        hunger: 0.0,
+        empty: true,
+    };
 }
 
 /// Minimum values for starting and the floor for hunger.
@@ -82,8 +86,11 @@ impl ResourceLimits {
     pub const MAX_FOOD: i32 = 20;
 
     /// 7 points = 1 level; food 8 to start; at 6 or below you cannot sprint in vanilla either.
-    pub const DEFAULT: ResourceLimits =
-        ResourceLimits { min_start_xp_points: 7, min_start_food: 8, food_floor: 6 };
+    pub const DEFAULT: ResourceLimits = ResourceLimits {
+        min_start_xp_points: 7,
+        min_start_food: 8,
+        food_floor: 6,
+    };
 
     pub fn new(
         min_start_xp_points: i64,
@@ -96,14 +103,20 @@ impl ResourceLimits {
             )));
         }
         if !(0..=Self::MAX_FOOD).contains(&food_floor) {
-            return Err(InvalidArgument::new(format!("foodFloor must be 0..20: {food_floor}")));
+            return Err(InvalidArgument::new(format!(
+                "foodFloor must be 0..20: {food_floor}"
+            )));
         }
         if min_start_food > Self::MAX_FOOD || min_start_food <= food_floor {
             return Err(InvalidArgument::new(format!(
                 "minStartFood must be above foodFloor and <= 20: {min_start_food} (foodFloor {food_floor})"
             )));
         }
-        Ok(Self { min_start_xp_points, min_start_food, food_floor })
+        Ok(Self {
+            min_start_xp_points,
+            min_start_food,
+            food_floor,
+        })
     }
 
     pub fn min_start_xp_points(&self) -> i64 {
@@ -144,8 +157,16 @@ pub fn plan(
 ) -> Charge {
     let xp = limits.xp_available(xp_points);
     let hunger = limits.hunger_available(food_level);
-    let xp_only = Charge { xp: xp_cost, hunger: 0.0, empty: false };
-    let hunger_only = Charge { xp: 0.0, hunger: hunger_cost, empty: false };
+    let xp_only = Charge {
+        xp: xp_cost,
+        hunger: 0.0,
+        empty: false,
+    };
+    let hunger_only = Charge {
+        xp: 0.0,
+        hunger: hunger_cost,
+        empty: false,
+    };
     match mode {
         ResourceMode::Xp if xp => xp_only,
         ResourceMode::Hunger if hunger => hunger_only,
@@ -153,15 +174,22 @@ pub fn plan(
         ResourceMode::XpThenHunger if hunger => hunger_only,
         ResourceMode::HungerThenXp if hunger => hunger_only,
         ResourceMode::HungerThenXp if xp => xp_only,
-        ResourceMode::Both if xp && hunger => {
-            Charge { xp: xp_cost, hunger: hunger_cost, empty: false }
-        }
+        ResourceMode::Both if xp && hunger => Charge {
+            xp: xp_cost,
+            hunger: hunger_cost,
+            empty: false,
+        },
         _ => Charge::EMPTY,
     }
 }
 
 /// May a flight be started?
-pub fn can_start(mode: ResourceMode, xp_points: i64, food_level: i32, limits: &ResourceLimits) -> bool {
+pub fn can_start(
+    mode: ResourceMode,
+    xp_points: i64,
+    food_level: i32,
+    limits: &ResourceLimits,
+) -> bool {
     let xp = xp_points >= limits.min_start_xp_points;
     let hunger = food_level >= limits.min_start_food;
     match mode {

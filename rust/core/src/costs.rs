@@ -21,7 +21,11 @@ impl ResourceCosts {
         require_non_negative("perSecond", per_second)?;
         require_non_negative("perBlockHorizontal", per_block_horizontal)?;
         require_non_negative("perBlockUp", per_block_up)?;
-        Ok(Self { per_second, per_block_horizontal, per_block_up })
+        Ok(Self {
+            per_second,
+            per_block_horizontal,
+            per_block_up,
+        })
     }
 
     pub fn per_second(&self) -> f64 {
@@ -65,8 +69,16 @@ pub struct CostConfig {
 impl CostConfig {
     /// Default values, derived in docs/PLAN.md ("Default costs").
     pub const DEFAULT: CostConfig = CostConfig {
-        xp: ResourceCosts { per_second: 1.5, per_block_horizontal: 0.15, per_block_up: 0.25 },
-        hunger: ResourceCosts { per_second: 0.3, per_block_horizontal: 0.1, per_block_up: 0.15 },
+        xp: ResourceCosts {
+            per_second: 1.5,
+            per_block_horizontal: 0.15,
+            per_block_up: 0.25,
+        },
+        hunger: ResourceCosts {
+            per_second: 0.3,
+            per_block_horizontal: 0.1,
+            per_block_up: 0.15,
+        },
     };
 }
 

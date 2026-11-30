@@ -36,3 +36,15 @@ jobs:
             java/build/run/clientGameTest/screenshots/
             java/build/reports/
           if-no-files-found: ignore
+
+  rust:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tests against spec/ and clippy
+        run: |
+          cargo test --locked
+          cargo clippy --locked --all-targets -- -D warnings

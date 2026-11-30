@@ -17,9 +17,15 @@ impl CombatLock {
 
     pub fn new(lock_ticks: i32, attack_locks: bool) -> Result<Self, InvalidArgument> {
         if lock_ticks < 0 {
-            return Err(InvalidArgument::new(format!("lockTicks must be >= 0: {lock_ticks}")));
+            return Err(InvalidArgument::new(format!(
+                "lockTicks must be >= 0: {lock_ticks}"
+            )));
         }
-        Ok(Self { lock_ticks, attack_locks, last_lock_tick: None })
+        Ok(Self {
+            lock_ticks,
+            attack_locks,
+            last_lock_tick: None,
+        })
     }
 
     pub fn on_damaged_by_entity(&mut self, tick: i64) {

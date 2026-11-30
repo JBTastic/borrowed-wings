@@ -31,7 +31,9 @@ impl Uuid {
         }
         // Long.parseLong(part, 16): optional '+', hex digits, must fit into a signed long
         let group = |part: &str, mask: u64| -> Result<u64, InvalidArgument> {
-            i64::from_str_radix(part, 16).map(|v| (v as u64) & mask).map_err(|_| invalid())
+            i64::from_str_radix(part, 16)
+                .map(|v| (v as u64) & mask)
+                .map_err(|_| invalid())
         };
         let mut most = group(parts[0], 0xffff_ffff)?;
         most = (most << 16) | group(parts[1], 0xffff)?;
@@ -86,7 +88,14 @@ mod tests {
 
     #[test]
     fn rejects_invalid() {
-        for s in ["kein-uuid", "", "1-2-3-4", "1-2-3-4-5-6", "g-2-3-4-5", "1--3-4-5"] {
+        for s in [
+            "kein-uuid",
+            "",
+            "1-2-3-4",
+            "1-2-3-4-5-6",
+            "g-2-3-4-5",
+            "1--3-4-5",
+        ] {
             assert!(Uuid::parse(s).is_err(), "{s}");
         }
         assert!(Uuid::parse("0f6c1b4e-7b5e-4b2c-9a0e-3d1f2a4b5c6d0").is_err());

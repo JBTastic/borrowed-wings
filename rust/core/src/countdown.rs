@@ -26,7 +26,10 @@ impl CountdownSmoother {
 
     /// Smoother without a value yet (display is NaN).
     pub fn new() -> Self {
-        Self { display: f64::NAN, target: f64::NAN }
+        Self {
+            display: f64::NAN,
+            target: f64::NAN,
+        }
     }
 
     pub fn dead_zone(&self) -> f64 {

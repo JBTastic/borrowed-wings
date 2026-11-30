@@ -52,7 +52,11 @@ pub fn format(seconds: f64) -> String {
     if seconds.is_infinite() && seconds > 0.0 {
         return "∞".to_owned();
     }
-    let total = if seconds <= 0.0 { 0 } else { jmath::ceil_to_long(seconds) };
+    let total = if seconds <= 0.0 {
+        0
+    } else {
+        jmath::ceil_to_long(seconds)
+    };
     let h = total / 3600;
     let m = (total % 3600) / 60;
     let s = total % 60;

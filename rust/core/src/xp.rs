@@ -81,7 +81,10 @@ impl XpAccount {
         if points < 0 {
             return Err(InvalidArgument::new(format!("points < 0: {points}")));
         }
-        Ok(Self { points, pending: 0.0 })
+        Ok(Self {
+            points,
+            pending: 0.0,
+        })
     }
 
     /// Charges a cost. `Ok(true)` if it could be paid; `Ok(false)` if the account does not cover

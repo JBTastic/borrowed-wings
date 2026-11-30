@@ -235,8 +235,11 @@ impl ConfigDraft {
                 self.hunger_per_block_up,
             )?,
         };
-        let limits =
-            ResourceLimits::new(self.min_start_xp_points, self.min_start_food, self.food_floor)?;
+        let limits = ResourceLimits::new(
+            self.min_start_xp_points,
+            self.min_start_food,
+            self.food_floor,
+        )?;
         ModConfig::new(
             self.mode,
             costs,

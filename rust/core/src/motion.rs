@@ -70,7 +70,10 @@ impl MotionPredictor {
 
     /// Predicted horizontal distance per tick (never below 0).
     pub fn horizontal(&self) -> f64 {
-        jmath::max(0.0, self.predict(&self.horizontal, Self::HORIZONTAL_FRICTION))
+        jmath::max(
+            0.0,
+            self.predict(&self.horizontal, Self::HORIZONTAL_FRICTION),
+        )
     }
 
     /// Predicted vertical movement per tick (negative = sinking).

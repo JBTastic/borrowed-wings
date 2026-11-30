@@ -11,7 +11,8 @@ pub fn hunger_available(food: i32, saturation: f32, exhaustion: f32, floor: i32)
     if food <= floor {
         return 0.0;
     }
-    let available = EXHAUSTION_PER_POINT * (f64::from(saturation) + f64::from(food) - f64::from(floor))
+    let available = EXHAUSTION_PER_POINT
+        * (f64::from(saturation) + f64::from(food) - f64::from(floor))
         - f64::from(exhaustion);
     jmath::max(0.0, available)
 }

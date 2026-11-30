@@ -83,12 +83,21 @@ impl FlightRules {
         require_non_negative("warnSecondSeconds", warn_second_seconds)?;
         require_non_negative("rearmMargin", rearm_margin)?;
         if warn_second_seconds > warn_first_seconds {
-            return Err(InvalidArgument::new("warnSecondSeconds must be <= warnFirstSeconds"));
+            return Err(InvalidArgument::new(
+                "warnSecondSeconds must be <= warnFirstSeconds",
+            ));
         }
         if sink_ticks < 0 {
-            return Err(InvalidArgument::new(format!("sinkTicks must be >= 0: {sink_ticks}")));
+            return Err(InvalidArgument::new(format!(
+                "sinkTicks must be >= 0: {sink_ticks}"
+            )));
         }
-        Ok(Self { warn_first_seconds, warn_second_seconds, sink_ticks, rearm_margin })
+        Ok(Self {
+            warn_first_seconds,
+            warn_second_seconds,
+            sink_ticks,
+            rearm_margin,
+        })
     }
 
     pub fn warn_first_seconds(&self) -> f64 {
@@ -175,7 +184,12 @@ impl FlightSession {
             FlightPhase::Flying => self.flying(input, &mut events),
             FlightPhase::Sinking => self.sinking(input, &mut events),
         };
-        FlightOutput { phase: self.phase, may_fly, reset_fall_distance, events }
+        FlightOutput {
+            phase: self.phase,
+            may_fly,
+            reset_fall_distance,
+            events,
+        }
     }
 
     fn may_start(input: &FlightInput) -> bool {
