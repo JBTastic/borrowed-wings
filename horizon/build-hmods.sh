@@ -25,4 +25,4 @@ fi
 
 cp "$here/native/target/horizon-mod/borrowed_wings.hmod" "$out/borrowed-wings-horizon-native-$version+mc$game.hmod"
 cp "$here/wasm/target/horizon-mod/borrowed_wings.hmod" "$out/borrowed-wings-horizon-wasm-$version+mc$game.hmod"
-ls -l "$out"/borrowed-wings-"$version"-mc"$game"-horizon-*.hmod
+ls -l "$out"/borrowed-wings-horizon-*-"$version"+mc"$game".hmod
