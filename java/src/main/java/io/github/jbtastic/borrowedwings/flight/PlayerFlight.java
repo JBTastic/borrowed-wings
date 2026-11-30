@@ -7,7 +7,7 @@ import io.github.jbtastic.borrowedwings.core.RateEstimator;
 import io.github.jbtastic.borrowedwings.core.XpAccount;
 import net.minecraft.world.phys.Vec3;
 
-/** Laufzeit-Zustand eines Spielers (nicht gespeichert; wird beim Einloggen neu angelegt). */
+/** Runtime state of a player (not saved; created anew on login). */
 final class PlayerFlight {
 	final FlightSettings settings;
 	final FlightSession session;
@@ -18,7 +18,7 @@ final class PlayerFlight {
 	Vec3 lastPosition;
 	boolean sinkEffectApplied;
 	FlightPhase lastSentPhase;
-	/** Ticks seit Flugstart; die ersten Ticks (Doppelsprung, Steigen) zaehlen nicht in die Messung. */
+	/** Ticks since the flight started; the first ticks (double jump, climbing) are not measured. */
 	int flightTicks;
 
 	PlayerFlight(FlightSettings settings) {

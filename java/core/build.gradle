@@ -10,7 +10,7 @@ repositories {
 }
 
 dependencies {
-	// Gson liefert Minecraft zur Laufzeit mit; core braucht es nur zum Kompilieren
+	// Minecraft ships Gson at runtime; core only needs it for compiling
 	compileOnly "com.google.code.gson:gson:${project.gson_version}"
 	testImplementation platform("org.junit:junit-bom:${project.junit_version}")
 	testImplementation 'org.junit.jupiter:junit-jupiter'
@@ -30,6 +30,6 @@ tasks.withType(JavaCompile).configureEach {
 
 test {
 	useJUnitPlatform()
-	// Gemeinsame Testfaelle fuer Java und Rust
+	// Shared test cases for Java and Rust
 	systemProperty 'spec.dir', rootProject.file('../spec').absolutePath
 }

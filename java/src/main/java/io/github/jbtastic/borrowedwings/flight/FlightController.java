@@ -35,10 +35,10 @@ import net.minecraft.world.entity.player.Abilities;
 import net.minecraft.world.food.FoodData;
 import net.minecraft.world.phys.Vec3;
 
-/** Serverseitige Flugsteuerung: jeden Tick erlauben/abrechnen/beenden. */
+/** Server-side flight control: allow/charge/end every tick. */
 public final class FlightController {
 	private static final double SECONDS_PER_TICK = 0.05;
-	/** Groessere Spruenge pro Tick sind Teleports und kosten nichts. */
+	/** Larger jumps per tick are teleports and cost nothing. */
 	private static final double TELEPORT_DISTANCE = 20.0;
 	private static final int STATUS_INTERVAL_TICKS = 10;
 	private static final int START_TICKS_IGNORED = 10;
@@ -53,7 +53,7 @@ public final class FlightController {
 	public static void register() {
 		ConfigManager.onChange(config -> {
 			settings = FlightSettings.from(config);
-			STATE.clear(); // neue Einstellungen gelten fuer alle sofort
+			STATE.clear(); // new settings apply to everyone immediately
 		});
 		ServerTickEvents.END_SERVER_TICK.register(FlightController::onServerTick);
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
@@ -77,20 +77,20 @@ public final class FlightController {
 	}
 
 	/**
-	 * Eigene Einstellungen fuer einen Spieler (fuer Gametests, die verschiedene Einstellungen
-	 * parallel pruefen). Gilt bis zum Ausloggen.
+	 * Separate settings for one player (for gametests that check different settings in
+	 * parallel). Valid until the player logs out.
 	 */
 	public static void useSettings(ServerPlayer player, FlightSettings playerSettings) {
 		STATE.put(player.getUUID(), new PlayerFlight(playerSettings));
 	}
 
-	/** Aktuelle Flugphase eines Spielers (fuer /flight). */
+	/** Current flight phase of a player (for /flight). */
 	public static FlightPhase phaseOf(ServerPlayer player) {
 		PlayerFlight f = STATE.get(player.getUUID());
 		return f == null ? FlightPhase.IDLE : f.session.phase();
 	}
 
-	/** Wie lange der Spieler mit dem jetzigen Vorrat schweben koennte (fuer /flight). */
+	/** How long the player could hover with the current supply (for /flight). */
 	public static double hoverSeconds(ServerPlayer player) {
 		FlightSettings s = STATE.containsKey(player.getUUID()) ? STATE.get(player.getUUID()).settings : settings;
 		FoodData food = player.getFoodData();
@@ -120,7 +120,7 @@ public final class FlightController {
 		Abilities abilities = player.getAbilities();
 		FoodData food = player.getFoodData();
 
-		// Bewegung seit dem letzten Tick
+		// Movement since the last tick
 		Vec3 pos = player.position();
 		double horizontal = 0;
 		double dy = 0;
@@ -136,7 +136,7 @@ public final class FlightController {
 		}
 		f.lastPosition = pos;
 
-		// XP exakt fuehren; aendert sich XP von aussen (Kugeln, Befehle), Konto neu aufsetzen
+		// Track XP exactly; if XP changes from outside (orbs, commands), reset the account
 		long xp = XpBridge.totalPoints(player);
 		if (f.account == null || f.account.points() != xp) {
 			f.account = new XpAccount(xp);
@@ -154,7 +154,7 @@ public final class FlightController {
 
 		double hungerAvailable = Remaining.hungerAvailable(food.getFoodLevel(), food.getSaturationLevel(),
 				((FoodDataAccessor) food).borrowedWings$getExhaustion(), settings.limits().foodFloor());
-		// Bis Messwerte da sind, mit dem Schwebe-Verbrauch laut Config rechnen
+		// Until measurements are available, use the hover consumption from the config
 		double xpRate = f.xpRate.ratePerSecond() > 0 ? f.xpRate.ratePerSecond() : settings.costs().xp().perSecond();
 		double hungerRate = f.hungerRate.ratePerSecond() > 0 ? f.hungerRate.ratePerSecond()
 				: settings.costs().hunger().perSecond();
@@ -203,7 +203,7 @@ public final class FlightController {
 		sendStatus(player, f, out.phase(), remaining);
 	}
 
-	/** HUD-Daten an den Client: bei Phasenwechsel sofort, sonst alle 10 Ticks waehrend des Flugs. */
+	/** HUD data for the client: immediately on a phase change, otherwise every 10 ticks while flying. */
 	private static void sendStatus(ServerPlayer player, PlayerFlight f, FlightPhase phase, double remaining) {
 		boolean changed = phase != f.lastSentPhase;
 		boolean periodic = phase != FlightPhase.IDLE && tick % STATUS_INTERVAL_TICKS == 0;

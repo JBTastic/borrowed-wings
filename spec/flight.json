@@ -1,10 +1,10 @@
 {
-  "description": "Flugphasen pro Tick. Phasen: IDLE (am Boden oder freier Fall), FLYING, SINKING (3 s langsames Sinken nach leerer Ressource oder Einschraenkung). Jeder Schritt wird 'repeat' Ticks (Standard 1) mit demselben Input ausgefuehrt; 'expect' gilt fuer den letzten Tick, 'events' sind alle Ereignisse des Schritts in Reihenfolge. Warnungen werden wieder scharf, wenn die Restzeit um 'rearmMargin' ueber die Schwelle steigt oder ein neuer Flug startet.",
+  "description": "Flight phases per tick. Phases: IDLE (on the ground or in free fall), FLYING, SINKING (3 s of slow sinking after the resource runs out or a restriction applies). Each step runs for 'repeat' ticks (default 1) with the same input; 'expect' applies to the last tick, 'events' are all events of the step in order. Warnings re-arm when the remaining time rises 'rearmMargin' above the threshold or a new flight starts.",
   "defaults": { "warnFirstSeconds": 10.0, "warnSecondSeconds": 5.0, "sinkTicks": 60, "rearmMargin": 2.0 },
   "inputDefaults": { "flying": false, "canStart": true, "empty": false, "remaining": 1000.0, "restricted": false, "onGround": false },
   "scenarios": [
     {
-      "name": "Starten und freiwillig stoppen",
+      "name": "Start and stop voluntarily",
       "steps": [
         { "input": {}, "expect": { "phase": "IDLE", "mayFly": true, "resetFall": false }, "events": [] },
         { "input": { "flying": true }, "expect": { "phase": "FLYING", "mayFly": true, "resetFall": true }, "events": ["STARTED"] },
@@ -13,20 +13,20 @@
       ]
     },
     {
-      "name": "Ohne Mindestwerte kein Start",
+      "name": "No start without minimum values",
       "steps": [
         { "input": { "canStart": false }, "expect": { "phase": "IDLE", "mayFly": false, "resetFall": false }, "events": [] },
         { "input": { "canStart": false, "flying": true }, "expect": { "phase": "IDLE", "mayFly": false, "resetFall": false }, "events": [] }
       ]
     },
     {
-      "name": "Eingeschraenkt (z. B. Wasser, Kampf): kein Start",
+      "name": "Restricted (e.g. water, combat): no start",
       "steps": [
         { "input": { "restricted": true, "flying": true }, "expect": { "phase": "IDLE", "mayFly": false, "resetFall": false }, "events": [] }
       ]
     },
     {
-      "name": "Warnungen bei 10 s und 5 s, je einmal",
+      "name": "Warnings at 10 s and 5 s, once each",
       "steps": [
         { "input": { "flying": true, "remaining": 20.0 }, "expect": { "phase": "FLYING", "mayFly": true, "resetFall": true }, "events": ["STARTED"] },
         { "input": { "flying": true, "remaining": 9.9 }, "expect": { "phase": "FLYING", "mayFly": true, "resetFall": true }, "events": ["WARN_FIRST"] },
@@ -36,7 +36,7 @@
       ]
     },
     {
-      "name": "Sprung direkt unter 5 s: nur die zweite Warnung",
+      "name": "Jump straight below 5 s: only the second warning",
       "steps": [
         { "input": { "flying": true, "remaining": 20.0 }, "expect": { "phase": "FLYING", "mayFly": true, "resetFall": true }, "events": ["STARTED"] },
         { "input": { "flying": true, "remaining": 4.0 }, "expect": { "phase": "FLYING", "mayFly": true, "resetFall": true }, "events": ["WARN_SECOND"] },
@@ -44,7 +44,7 @@
       ]
     },
     {
-      "name": "Warnung wird nach Auffuellen wieder scharf",
+      "name": "Warning re-arms after refilling",
       "steps": [
         { "input": { "flying": true, "remaining": 9.0 }, "expect": { "phase": "FLYING", "mayFly": true, "resetFall": true }, "events": ["STARTED", "WARN_FIRST"] },
         { "input": { "flying": true, "remaining": 11.0 }, "expect": { "phase": "FLYING", "mayFly": true, "resetFall": true }, "events": [] },
@@ -54,7 +54,7 @@
       ]
     },
     {
-      "name": "Neuer Flug setzt Warnungen zurueck",
+      "name": "New flight resets warnings",
       "steps": [
         { "input": { "flying": true, "remaining": 9.0 }, "expect": { "phase": "FLYING", "mayFly": true, "resetFall": true }, "events": ["STARTED", "WARN_FIRST"] },
         { "input": { "flying": false, "remaining": 9.0 }, "expect": { "phase": "IDLE", "mayFly": true, "resetFall": false }, "events": ["STOPPED"] },
@@ -62,7 +62,7 @@
       ]
     },
     {
-      "name": "Ressource leer: 3 s sinken, dann freier Fall",
+      "name": "Resource empty: 3 s sinking, then free fall",
       "steps": [
         { "input": { "flying": true, "remaining": 1.0 }, "expect": { "phase": "FLYING", "mayFly": true, "resetFall": true }, "events": ["STARTED", "WARN_SECOND"] },
         { "input": { "flying": true, "empty": true, "canStart": false, "remaining": 0.0 }, "expect": { "phase": "SINKING", "mayFly": false, "resetFall": true }, "events": ["SINKING_STARTED"] },
@@ -71,7 +71,7 @@
       ]
     },
     {
-      "name": "Sinken endet frueher bei Bodenkontakt",
+      "name": "Sinking ends early on ground contact",
       "steps": [
         { "input": { "flying": true }, "expect": { "phase": "FLYING", "mayFly": true, "resetFall": true }, "events": ["STARTED"] },
         { "input": { "flying": true, "empty": true, "canStart": false }, "expect": { "phase": "SINKING", "mayFly": false, "resetFall": true }, "events": ["SINKING_STARTED"] },
@@ -80,7 +80,7 @@
       ]
     },
     {
-      "name": "Waehrend des Sinkens kein Neustart, auch wenn wieder genug da ist",
+      "name": "No restart while sinking, even if there is enough again",
       "steps": [
         { "input": { "flying": true }, "expect": { "phase": "FLYING", "mayFly": true, "resetFall": true }, "events": ["STARTED"] },
         { "input": { "flying": true, "empty": true }, "expect": { "phase": "SINKING", "mayFly": false, "resetFall": true }, "events": ["SINKING_STARTED"] },
@@ -88,14 +88,14 @@
       ]
     },
     {
-      "name": "Einschraenkung waehrend des Flugs: sinken",
+      "name": "Restriction during flight: sink",
       "steps": [
         { "input": { "flying": true }, "expect": { "phase": "FLYING", "mayFly": true, "resetFall": true }, "events": ["STARTED"] },
         { "input": { "flying": true, "restricted": true }, "expect": { "phase": "SINKING", "mayFly": false, "resetFall": true }, "events": ["SINKING_STARTED"] }
       ]
     },
     {
-      "name": "Abfangen im Fall: Flugstart setzt Fallhoehe zurueck",
+      "name": "Catching yourself while falling: starting flight resets fall distance",
       "steps": [
         { "repeat": 20, "input": {}, "expect": { "phase": "IDLE", "mayFly": true, "resetFall": false }, "events": [] },
         { "input": { "flying": true }, "expect": { "phase": "FLYING", "mayFly": true, "resetFall": true }, "events": ["STARTED"] },
@@ -104,8 +104,8 @@
     }
   ],
   "invalidRules": [
-    { "name": "zweite Warnung nach der ersten", "warnFirstSeconds": 5.0, "warnSecondSeconds": 10.0, "sinkTicks": 60, "rearmMargin": 2.0 },
-    { "name": "negative Sinkdauer",             "warnFirstSeconds": 10.0, "warnSecondSeconds": 5.0, "sinkTicks": -1, "rearmMargin": 2.0 },
-    { "name": "negative Marge",                 "warnFirstSeconds": 10.0, "warnSecondSeconds": 5.0, "sinkTicks": 60, "rearmMargin": -1.0 }
+    { "name": "second warning after the first", "warnFirstSeconds": 5.0, "warnSecondSeconds": 10.0, "sinkTicks": 60, "rearmMargin": 2.0 },
+    { "name": "negative sink duration",             "warnFirstSeconds": 10.0, "warnSecondSeconds": 5.0, "sinkTicks": -1, "rearmMargin": 2.0 },
+    { "name": "negative margin",                 "warnFirstSeconds": 10.0, "warnSecondSeconds": 5.0, "sinkTicks": 60, "rearmMargin": -1.0 }
   ]
 }

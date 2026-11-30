@@ -8,7 +8,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 
-/** Server → Client: aktuelle Flugphase und geschaetzte Restzeit fuer das HUD. */
+/** Server → client: current flight phase and estimated remaining time for the HUD. */
 public record FlightStatusPayload(FlightPhase phase, float remainingSeconds, float warnFirst, float warnSecond)
 		implements CustomPacketPayload {
 	public static final Type<FlightStatusPayload> TYPE =

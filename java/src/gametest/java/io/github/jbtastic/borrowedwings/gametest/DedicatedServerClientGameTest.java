@@ -8,7 +8,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerConnection;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerContext;
 
-/** Abnahme: echter Dedicated Server + Client mit Mod. Flug, XP-Abzug und HUD ueber das Netzwerk. */
+/** Acceptance test: real dedicated server + client with the mod. Flight, XP deduction and HUD over the network. */
 @SuppressWarnings("UnstableApiUsage")
 public class DedicatedServerClientGameTest implements FabricClientGameTest {
 	private static void check(boolean condition, String message) {
@@ -36,16 +36,16 @@ public class DedicatedServerClientGameTest implements FabricClientGameTest {
 			server.runCommand("xp set @a 0 points");
 			context.waitTicks(20);
 			check(server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().getAbilities().mayfly),
-					"Server erlaubt den Flug");
+					"server allows flight");
 
 			doubleJump(context);
 			context.waitTicks(40);
 			check(server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().getAbilities().flying),
-					"Doppelsprung startet den Flug auf dem Dedicated Server");
+					"double jump starts flight on the dedicated server");
 			int level = server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().experienceLevel);
-			check(level == 29, "XP wird abgezogen (Level " + level + ")");
+			check(level == 29, "XP is deducted (level " + level + ")");
 			FlightStatusPayload status = context.computeOnClient(mc -> ClientFlightState.last());
-			check(status != null && status.phase() == FlightPhase.FLYING, "HUD-Daten kommen ueber das Netzwerk: " + status);
+			check(status != null && status.phase() == FlightPhase.FLYING, "HUD data arrives over the network: " + status);
 			context.takeScreenshot("borrowed-wings-dedicated-server");
 		}
 	}

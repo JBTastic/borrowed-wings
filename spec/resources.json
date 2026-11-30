@@ -1,5 +1,5 @@
 {
-  "description": "Welche Ressource wird belastet? XP gilt als verfuegbar bei > 0 Punkten, Hunger bei Hungerwert > foodFloor. Start nur mit Mindestwerten. BOTH belastet beide gleichzeitig und ist leer, sobald eine fehlt.",
+  "description": "Which resource is charged? XP counts as available at > 0 points, hunger at a food level > foodFloor. Start only with the minimum values. BOTH charges both at the same time and is empty as soon as one is missing.",
   "defaults": { "minStartXpPoints": 7, "minStartFood": 8, "foodFloor": 6 },
   "plan": [
     { "mode": "XP",             "xp": 100, "food": 20, "expect": { "xp": 0.1, "hunger": 0.0,  "empty": false } },
@@ -33,9 +33,9 @@
     { "mode": "BOTH",           "xp": 6,  "food": 20, "expect": false }
   ],
   "invalidLimits": [
-    { "name": "Startwert Hunger nicht ueber Untergrenze", "minStartXpPoints": 7, "minStartFood": 6,  "foodFloor": 6 },
-    { "name": "Untergrenze negativ",                     "minStartXpPoints": 7, "minStartFood": 8,  "foodFloor": -1 },
-    { "name": "Starthunger ueber 20",                    "minStartXpPoints": 7, "minStartFood": 21, "foodFloor": 6 },
-    { "name": "Start-XP 0",                              "minStartXpPoints": 0, "minStartFood": 8,  "foodFloor": 6 }
+    { "name": "Start hunger value not above floor", "minStartXpPoints": 7, "minStartFood": 6,  "foodFloor": 6 },
+    { "name": "Floor negative",                     "minStartXpPoints": 7, "minStartFood": 8,  "foodFloor": -1 },
+    { "name": "Start hunger above 20",                    "minStartXpPoints": 7, "minStartFood": 21, "foodFloor": 6 },
+    { "name": "Start XP 0",                              "minStartXpPoints": 0, "minStartFood": 8,  "foodFloor": 6 }
   ]
 }

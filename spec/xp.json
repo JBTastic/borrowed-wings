@@ -1,5 +1,5 @@
 {
-  "description": "XP wird exakt als ganzzahlige Punktzahl gefuehrt (Vanilla rechnet den Fortschritt als float und rundet falsch). Kosten-Bruchteile werden gesammelt; faellig sind nur ganze Punkte. 'available' = Punkte minus angesammelter Bruchteil (fuer eine gleichmaessige Restzeit).",
+  "description": "XP is tracked exactly as a whole number of points (vanilla computes the progress as a float and rounds incorrectly). Fractional costs are accumulated; only whole points are due. 'available' = points minus the accumulated fraction (for an even remaining time).",
   "pointsForNextLevel": [
     {
       "level": 0,
@@ -127,7 +127,7 @@
   ],
   "accounts": [
     {
-      "name": "20 Ticks schweben = 1,5 Punkte",
+      "name": "20 ticks of hovering = 1.5 points",
       "start": 100,
       "charges": [
         [
@@ -142,7 +142,7 @@
       "available": 98.5
     },
     {
-      "name": "10 x 0,1 ergibt genau 1 Punkt (float!)",
+      "name": "10 x 0.1 gives exactly 1 point (float!)",
       "start": 100,
       "charges": [
         [
@@ -157,7 +157,7 @@
       "available": 99.0
     },
     {
-      "name": "Bruchteile bleiben erhalten",
+      "name": "Fractions are kept",
       "start": 100,
       "charges": [
         [
@@ -172,7 +172,7 @@
       "available": 97.5
     },
     {
-      "name": "Zweimal 2,5 = 5",
+      "name": "Twice 2.5 = 5",
       "start": 100,
       "charges": [
         [
@@ -187,7 +187,7 @@
       "available": 95.0
     },
     {
-      "name": "Level 50, 20 s schweben",
+      "name": "Level 50, 20 s hovering",
       "start": 5345,
       "charges": [
         [
@@ -202,7 +202,7 @@
       "available": 5315.0
     },
     {
-      "name": "Letzter Punkt wird bezahlt, dann leer",
+      "name": "Last point is paid, then empty",
       "start": 1,
       "charges": [
         [
@@ -217,7 +217,7 @@
       "available": 0.0
     },
     {
-      "name": "Nicht genug Punkte",
+      "name": "Not enough points",
       "start": 1,
       "charges": [
         [
@@ -232,7 +232,7 @@
       "available": 0.0
     },
     {
-      "name": "Leeres Konto kann nichts zahlen",
+      "name": "Empty account cannot pay anything",
       "start": 0,
       "charges": [
         [
@@ -247,7 +247,7 @@
       "available": 0.0
     },
     {
-      "name": "Kosten 0 sind immer bezahlt",
+      "name": "Cost 0 is always paid",
       "start": 0,
       "charges": [
         [
@@ -262,7 +262,7 @@
       "available": 0.0
     },
     {
-      "name": "Bruchteil ohne ganzen Punkt",
+      "name": "Fraction without a whole point",
       "start": 1,
       "charges": [
         [
@@ -279,12 +279,12 @@
   ],
   "invalidAccounts": [
     {
-      "name": "negativer Startwert",
+      "name": "negative start value",
       "start": -1,
       "charges": []
     },
     {
-      "name": "negative Kosten",
+      "name": "negative cost",
       "start": 10,
       "charges": [
         [
@@ -294,7 +294,7 @@
       ]
     },
     {
-      "name": "NaN-Kosten",
+      "name": "NaN cost",
       "start": 10,
       "charges": [
         [

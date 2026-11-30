@@ -1,8 +1,8 @@
 package io.github.jbtastic.borrowedwings.core;
 
 /**
- * Flugsperre nach Kampf: nach Schaden durch ein Lebewesen (und optional nach eigenem
- * Angriff) ist der Flug {@code lockTicks} Ticks lang gesperrt. Umweltschaden wird nicht gemeldet.
+ * Combat lock: after damage from a living entity (and optionally after attacking one
+ * yourself) flight is locked for {@code lockTicks} ticks. Environmental damage is not reported.
  */
 public final class CombatLock {
 	public static final int DEFAULT_LOCK_TICKS = 100;
@@ -16,7 +16,7 @@ public final class CombatLock {
 
 	public CombatLock(int lockTicks, boolean attackLocks) {
 		if (lockTicks < 0) {
-			throw new IllegalArgumentException("lockTicks muss >= 0 sein: " + lockTicks);
+			throw new IllegalArgumentException("lockTicks must be >= 0: " + lockTicks);
 		}
 		this.lockTicks = lockTicks;
 		this.attackLocks = attackLocks;

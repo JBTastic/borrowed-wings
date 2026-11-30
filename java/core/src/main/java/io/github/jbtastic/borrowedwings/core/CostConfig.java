@@ -2,9 +2,9 @@ package io.github.jbtastic.borrowedwings.core;
 
 import java.util.Objects;
 
-/** Kosten fuer XP (in Punkten) und Hunger (als Erschoepfung). */
+/** Costs for XP (in points) and hunger (as exhaustion). */
 public record CostConfig(ResourceCosts xp, ResourceCosts hunger) {
-	/** Standardwerte, hergeleitet in docs/PLAN.md ("Standardkosten"). */
+	/** Default values, derived in docs/PLAN.md ("Default costs"). */
 	public static final CostConfig DEFAULT = new CostConfig(
 			new ResourceCosts(1.5, 0.15, 0.25),
 			new ResourceCosts(0.3, 0.1, 0.15));

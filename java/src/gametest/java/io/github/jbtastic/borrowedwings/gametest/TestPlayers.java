@@ -14,8 +14,8 @@ import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.level.GameType;
 
 /**
- * Test-Spieler im Survival-Modus. Vanillas {@code makeMockServerPlayerInLevel()} ist fest im
- * Kreativmodus und wird von der Mod deshalb (zu Recht) ignoriert.
+ * Test player in survival mode. Vanilla's {@code makeMockServerPlayerInLevel()} is always in
+ * creative mode and is therefore (rightly) ignored by the mod.
  */
 final class TestPlayers {
 	private TestPlayers() {
@@ -34,7 +34,7 @@ final class TestPlayers {
 		Connection connection = new Connection(PacketFlow.SERVERBOUND);
 		new EmbeddedChannel(connection);
 		server.getPlayerList().placeNewPlayer(connection, player, cookie);
-		// Ein echter Client bestaetigt das Laden der Welt; bis dahin ist der Spieler unverwundbar.
+		// A real client confirms that the world has loaded; until then the player is invulnerable.
 		player.hasChangedDimension();
 		markClientLoaded(player);
 		player.setGameMode(GameType.SURVIVAL);
@@ -47,7 +47,7 @@ final class TestPlayers {
 			method.setAccessible(true);
 			method.invoke(player.connection);
 		} catch (ReflectiveOperationException e) {
-			throw new IllegalStateException("markClientLoaded nicht gefunden", e);
+			throw new IllegalStateException("markClientLoaded not found", e);
 		}
 	}
 

@@ -11,9 +11,9 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Liest und schreibt die Config-Datei (JSON). Fehlende Felder bekommen den Standardwert;
- * ungueltige Werte fallen mit einer Warnung auf den Standard zurueck, damit ein Tippfehler
- * nie den Server am Starten hindert.
+ * Reads and writes the config file (JSON). Missing fields get their default value;
+ * invalid values fall back to the default with a warning, so a typo never keeps the
+ * server from starting.
  */
 public final class ConfigCodec {
 	private ConfigCodec() {
@@ -31,11 +31,11 @@ public final class ConfigCodec {
 		try {
 			JsonElement parsed = JsonParser.parseString(json);
 			if (!parsed.isJsonObject()) {
-				throw new IllegalArgumentException("kein JSON-Objekt");
+				throw new IllegalArgumentException("not a JSON object");
 			}
 			root = parsed.getAsJsonObject();
 		} catch (RuntimeException e) {
-			w.add("Config-Datei ist kein gueltiges JSON, nutze Standardwerte (" + e.getMessage() + ")");
+			w.add("Config file is not valid JSON, using defaults (" + e.getMessage() + ")");
 			return new Result(ModConfig.DEFAULT, w);
 		}
 		ModConfig d = ModConfig.DEFAULT;
@@ -54,7 +54,7 @@ public final class ConfigCodec {
 					(int) readLong(limitsObj, "minStartFood", d.limits().minStartFood(), "limits.minStartFood", w),
 					(int) readLong(limitsObj, "foodFloor", d.limits().foodFloor(), "limits.foodFloor", w));
 		} catch (IllegalArgumentException e) {
-			w.add("limits ungueltig, nutze Standardwerte: " + e.getMessage());
+			w.add("limits invalid, using defaults: " + e.getMessage());
 			limits = d.limits();
 		}
 
@@ -62,7 +62,7 @@ public final class ConfigCodec {
 		double warnFirst = readDouble(warnings, "firstSeconds", d.warnFirstSeconds(), "warnings.firstSeconds", w);
 		double warnSecond = readDouble(warnings, "secondSeconds", d.warnSecondSeconds(), "warnings.secondSeconds", w);
 		if (warnSecond > warnFirst) {
-			w.add("warnings: secondSeconds muss <= firstSeconds sein, nutze Standardwerte");
+			w.add("warnings: secondSeconds must be <= firstSeconds, using defaults");
 			warnFirst = d.warnFirstSeconds();
 			warnSecond = d.warnSecondSeconds();
 		}
@@ -137,7 +137,7 @@ public final class ConfigCodec {
 			return new JsonObject();
 		}
 		if (!e.isJsonObject()) {
-			w.add(path + " muss ein Objekt sein, nutze Standardwerte");
+			w.add(path + " must be an object, using defaults");
 			return new JsonObject();
 		}
 		return e.getAsJsonObject();
@@ -152,10 +152,10 @@ public final class ConfigCodec {
 			try {
 				return ResourceMode.valueOf(e.getAsString());
 			} catch (IllegalArgumentException ignored) {
-				// unten Warnung
+				// warning below
 			}
 		}
-		w.add("mode ungueltig (" + e + "), erlaubt: XP, HUNGER, XP_THEN_HUNGER, HUNGER_THEN_XP, BOTH");
+		w.add("mode invalid (" + e + "), allowed: XP, HUNGER, XP_THEN_HUNGER, HUNGER_THEN_XP, BOTH");
 		return def;
 	}
 
@@ -166,7 +166,7 @@ public final class ConfigCodec {
 				readDouble(o, "perBlockUp", def.perBlockUp(), path + ".perBlockUp", w));
 	}
 
-	/** Endliche Zahl &gt;= 0. */
+	/** Finite number &gt;= 0. */
 	private static double readDouble(JsonObject o, String key, double def, String path, List<String> w) {
 		JsonElement e = o.get(key);
 		if (e == null) {
@@ -178,7 +178,7 @@ public final class ConfigCodec {
 				return v;
 			}
 		}
-		w.add(path + " muss eine Zahl >= 0 sein (war " + e + "), nutze " + def);
+		w.add(path + " must be a number >= 0 (was " + e + "), using " + def);
 		return def;
 	}
 
@@ -193,7 +193,7 @@ public final class ConfigCodec {
 				return (long) v;
 			}
 		}
-		w.add(path + " muss eine ganze Zahl sein (war " + e + "), nutze " + def);
+		w.add(path + " must be a whole number (was " + e + "), using " + def);
 		return def;
 	}
 
@@ -205,7 +205,7 @@ public final class ConfigCodec {
 		if (e.isJsonPrimitive() && e.getAsJsonPrimitive().isBoolean()) {
 			return e.getAsBoolean();
 		}
-		w.add(path + " muss true oder false sein (war " + e + "), nutze " + def);
+		w.add(path + " must be true or false (was " + e + "), using " + def);
 		return def;
 	}
 
@@ -216,20 +216,20 @@ public final class ConfigCodec {
 			return out;
 		}
 		if (!e.isJsonArray()) {
-			w.add(key + " muss eine Liste sein, wird ignoriert");
+			w.add(key + " must be a list, ignoring it");
 			return out;
 		}
 		for (JsonElement item : e.getAsJsonArray()) {
 			try {
 				if (!(item instanceof JsonPrimitive p) || !p.isString()) {
-					throw new IllegalArgumentException("kein Text");
+					throw new IllegalArgumentException("not a string");
 				}
 				UUID id = UUID.fromString(p.getAsString());
 				if (!out.contains(id)) {
 					out.add(id);
 				}
 			} catch (IllegalArgumentException ex) {
-				w.add(key + ": ungueltige UUID " + item + " wird ignoriert");
+				w.add(key + ": ignoring invalid UUID " + item);
 			}
 		}
 		return out;

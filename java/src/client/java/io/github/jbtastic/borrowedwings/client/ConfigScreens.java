@@ -22,8 +22,8 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 /**
- * Config-Oberflaeche mit YACL. Werte landen zuerst in einem {@link ConfigDraft}; beim Speichern
- * wird geprueft und erst dann uebernommen (ungueltige Kombinationen werden abgelehnt).
+ * Config screen built with YACL. Values first go into a {@link ConfigDraft}; on save they are
+ * validated and only then applied (invalid combinations are rejected).
  */
 public final class ConfigScreens {
 	private static final String KEY = "config.borrowed_wings.";
@@ -126,7 +126,7 @@ public final class ConfigScreens {
 		try {
 			ConfigManager.set(draft.toConfig());
 		} catch (IllegalArgumentException e) {
-			BorrowedWings.LOGGER.warn("[Config] Nicht gespeichert: {}", e.getMessage());
+			BorrowedWings.LOGGER.warn("[Config] Not saved: {}", e.getMessage());
 			SystemToast.addOrUpdate(Minecraft.getInstance().gui.toastManager(),
 					SystemToast.SystemToastId.PACK_LOAD_FAILURE, t("invalid"), t("invalid.desc"));
 		}

@@ -23,8 +23,8 @@ public class BorrowedWingsClient implements ClientModInitializer {
 				ClientFlightState.tick();
 			}
 		});
-		// /borrowedwings menu (Server-Befehl) schickt diese Nachricht; erst im naechsten Tick oeffnen,
-		// sonst schliesst das Chatfenster den Bildschirm gleich wieder.
+		// /borrowedwings menu (server command) sends this message; open the screen on the next tick,
+		// otherwise the closing chat window would close it again right away.
 		ClientPlayNetworking.registerGlobalReceiver(OpenConfigPayload.TYPE, (payload, context) -> {
 			Minecraft mc = context.client();
 			mc.schedule(() -> mc.gui.setScreen(ConfigScreens.create(null)));

@@ -10,22 +10,22 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 
-/** Flug im Spiel (Standard: XP-Modus, Standardkosten). */
+/** Flight in the game (default: XP mode, default costs). */
 public class FlightGameTest {
 	private static void check(GameTestHelper helper, boolean condition, String message) {
 		helper.assertTrue(condition, Component.literal(message));
 	}
 
-	/** 10 s schweben kostet 1,5 Pkt/s * 10 s = 15 XP-Punkte, exakt. */
+	/** Hovering for 10 s costs 1.5 pts/s * 10 s = 15 XP points, exactly. */
 	@GameTest(maxTicks = 300)
 	public void hoverTenSecondsCostsFifteenXp(GameTestHelper helper) {
 		ServerPlayer player = TestPlayers.survival(helper);
 		TestPlayers.setTotalXp(player, 1395); // Level 30
 		player.getAbilities().flying = true;
-		// 200 Ticks Flug; ein paar Ticks Puffer fuer den Start (205 Ticks = 15,375 Punkte -> 15 faellig)
+		// 200 ticks of flight; a few ticks of buffer for the start (205 ticks = 15.375 points -> 15 due)
 		helper.runAfterDelay(205, () -> {
-			helper.assertValueEqual(TestPlayers.totalXp(player), 1380L, "XP-Punkte nach 10 s Schweben");
-			check(helper, player.getAbilities().flying, "fliegt noch");
+			helper.assertValueEqual(TestPlayers.totalXp(player), 1380L, "XP points after hovering for 10 s");
+			check(helper, player.getAbilities().flying, "still flying");
 			helper.succeed();
 		});
 	}
@@ -35,7 +35,7 @@ public class FlightGameTest {
 		ServerPlayer player = TestPlayers.survival(helper);
 		TestPlayers.setTotalXp(player, 7);
 		helper.runAfterDelay(5, () -> {
-			check(helper, player.getAbilities().mayfly, "mayfly mit 7 XP-Punkten");
+			check(helper, player.getAbilities().mayfly, "mayfly with 7 XP points");
 			helper.succeed();
 		});
 	}
@@ -46,27 +46,27 @@ public class FlightGameTest {
 		TestPlayers.setTotalXp(player, 6);
 		player.getAbilities().flying = true;
 		helper.runAfterDelay(5, () -> {
-			check(helper, !player.getAbilities().mayfly, "kein mayfly mit 6 XP-Punkten");
-			check(helper, !player.getAbilities().flying, "Flug wurde beendet");
+			check(helper, !player.getAbilities().mayfly, "no mayfly with 6 XP points");
+			check(helper, !player.getAbilities().flying, "flight was ended");
 			helper.succeed();
 		});
 	}
 
-	/** 7 Punkte reichen fuer ca. 93 Ticks; danach 3 s Sinken (Slow Falling), dann freier Fall. */
+	/** 7 points last about 93 ticks; then 3 s of sinking (slow falling), then free fall. */
 	@GameTest(maxTicks = 250)
 	public void emptyXpSinksThenFalls(GameTestHelper helper) {
 		ServerPlayer player = TestPlayers.survival(helper);
 		TestPlayers.setTotalXp(player, 7);
 		player.getAbilities().flying = true;
 		helper.runAfterDelay(110, () -> {
-			helper.assertValueEqual(TestPlayers.totalXp(player), 0L, "XP aufgebraucht");
-			check(helper, !player.getAbilities().flying, "fliegt nicht mehr");
-			check(helper, !player.getAbilities().mayfly, "darf nicht fliegen");
-			check(helper, player.hasEffect(MobEffects.SLOW_FALLING), "sinkt langsam");
+			helper.assertValueEqual(TestPlayers.totalXp(player), 0L, "XP used up");
+			check(helper, !player.getAbilities().flying, "no longer flying");
+			check(helper, !player.getAbilities().mayfly, "may not fly");
+			check(helper, player.hasEffect(MobEffects.SLOW_FALLING), "sinking slowly");
 		});
 		helper.runAfterDelay(200, () -> {
-			check(helper, !player.hasEffect(MobEffects.SLOW_FALLING), "Sinkphase vorbei, freier Fall");
-			check(helper, !player.getAbilities().mayfly, "darf weiterhin nicht fliegen");
+			check(helper, !player.hasEffect(MobEffects.SLOW_FALLING), "sinking phase over, free fall");
+			check(helper, !player.getAbilities().mayfly, "still may not fly");
 			helper.succeed();
 		});
 	}
@@ -78,7 +78,7 @@ public class FlightGameTest {
 		player.fallDistance = 10.0;
 		player.getAbilities().flying = true;
 		helper.runAfterDelay(3, () -> {
-			helper.assertValueEqual(player.fallDistance, 0.0, "Fallhoehe im Flug");
+			helper.assertValueEqual(player.fallDistance, 0.0, "fall distance while flying");
 			helper.succeed();
 		});
 	}
@@ -90,15 +90,15 @@ public class FlightGameTest {
 		helper.runAfterDelay(3, () -> {
 			player.fallDistance = 10.0;
 			helper.runAfterDelay(2, () -> {
-				helper.assertValueEqual(player.fallDistance, 10.0, "Fallhoehe ohne Flug bleibt");
+				helper.assertValueEqual(player.fallDistance, 10.0, "fall distance without flight is kept");
 				helper.succeed();
 			});
 		});
 	}
 
 	/**
-	 * Horizontal fliegen kostet zusaetzlich 0,15 Pkt/Block: ca. 200 Ticks mit 0,546 Bloecken/Tick
-	 * = 0,075 + 0,0819 Pkt/Tick, also gut 31 Punkte statt 15 beim Schweben.
+	 * Flying horizontally costs an extra 0.15 pts/block: about 200 ticks at 0.546 blocks/tick
+	 * = 0.075 + 0.0819 pts/tick, so a little over 31 points instead of 15 when hovering.
 	 */
 	@GameTest(maxTicks = 300)
 	public void horizontalFlightCostsMore(GameTestHelper helper) {
@@ -109,12 +109,12 @@ public class FlightGameTest {
 				.thenExecuteFor(200, () -> player.setPos(player.getX() + 0.546, player.getY(), player.getZ()))
 				.thenExecute(() -> {
 					long spent = 1395 - TestPlayers.totalXp(player);
-					check(helper, spent >= 30 && spent <= 32, "Kosten mit Bewegung 30..32, waren " + spent);
+					check(helper, spent >= 30 && spent <= 32, "cost with movement 30..32, was " + spent);
 				})
 				.thenSucceed();
 	}
 
-	/** Nach dem Landen (Flug aus) wird nichts mehr abgebucht. */
+	/** After landing (flight off) nothing more is charged. */
 	@GameTest(maxTicks = 200)
 	public void stoppingStopsCharging(GameTestHelper helper) {
 		ServerPlayer player = TestPlayers.survival(helper);
@@ -124,67 +124,67 @@ public class FlightGameTest {
 		helper.runAfterDelay(40, () -> {
 			player.getAbilities().flying = false;
 			atStop[0] = TestPlayers.totalXp(player);
-			check(helper, atStop[0] < 1395, "waehrend des Flugs wurde abgebucht");
+			check(helper, atStop[0] < 1395, "was charged during the flight");
 		});
 		helper.runAfterDelay(150, () -> {
-			helper.assertValueEqual(TestPlayers.totalXp(player), atStop[0], "XP nach dem Landen");
-			check(helper, player.getAbilities().mayfly, "darf wieder starten");
+			helper.assertValueEqual(TestPlayers.totalXp(player), atStop[0], "XP after landing");
+			check(helper, player.getAbilities().mayfly, "may start again");
 			helper.succeed();
 		});
 	}
 
 	/**
-	 * Wer fliegen DARF, aber gerade nicht fliegt, bekommt normalen Fallschaden. (Vanilla ueberspringt
-	 * Fallschaden, sobald mayfly gesetzt ist; das ist die Kreativ-Regel und darf hier nicht gelten.)
+	 * A player who is ALLOWED to fly but is not flying right now takes normal fall damage. (Vanilla skips
+	 * fall damage as soon as mayfly is set; that is the creative rule and must not apply here.)
 	 */
 	@GameTest
 	public void fallDamageWhenAllowedButNotFlying(GameTestHelper helper) {
 		ServerPlayer player = TestPlayers.survival(helper);
 		TestPlayers.setTotalXp(player, 1395);
 		helper.runAfterDelay(3, () -> {
-			check(helper, player.getAbilities().mayfly, "darf fliegen");
-			check(helper, !player.getAbilities().flying, "fliegt nicht");
+			check(helper, player.getAbilities().mayfly, "may fly");
+			check(helper, !player.getAbilities().flying, "not flying");
 			player.setHealth(20f);
 			boolean applied = player.causeFallDamage(10.0, 1.0f, player.damageSources().fall());
-			check(helper, applied && player.getHealth() < 20f, "Fallschaden kommt an, Leben: " + player.getHealth());
+			check(helper, applied && player.getHealth() < 20f, "fall damage applies, health: " + player.getHealth());
 			helper.succeed();
 		});
 	}
 
-	/** Im Flug gibt es keinen Fallschaden. */
+	/** No fall damage while flying. */
 	@GameTest
 	public void noFallDamageWhileFlying(GameTestHelper helper) {
 		ServerPlayer player = TestPlayers.survival(helper);
 		TestPlayers.setTotalXp(player, 1395);
 		player.getAbilities().flying = true;
 		helper.runAfterDelay(3, () -> {
-			check(helper, player.getAbilities().flying, "fliegt");
+			check(helper, player.getAbilities().flying, "flying");
 			player.setHealth(20f);
 			player.causeFallDamage(10.0, 1.0f, player.damageSources().fall());
-			helper.assertValueEqual(player.getHealth(), 20f, "Leben im Flug");
+			helper.assertValueEqual(player.getHealth(), 20f, "health while flying");
 			helper.succeed();
 		});
 	}
 
-	/** Treffer durch einen Mob sperrt den Flug 5 s (100 Ticks). */
+	/** A hit by a mob locks flight for 5 s (100 ticks). */
 	@GameTest(maxTicks = 200)
 	public void mobDamageLocksFlight(GameTestHelper helper) {
 		ServerPlayer player = TestPlayers.survival(helper);
 		TestPlayers.setTotalXp(player, 1395);
 		Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, 1, 2, 1);
 		helper.runAfterDelay(3, () -> {
-			check(helper, player.getAbilities().mayfly, "vorher darf er fliegen");
+			check(helper, player.getAbilities().mayfly, "may fly beforehand");
 			DamageSource source = player.damageSources().mobAttack(zombie);
 			ServerLivingEntityEvents.AFTER_DAMAGE.invoker().afterDamage(player, source, 1f, 1f, false);
-			helper.runAfterDelay(3, () -> check(helper, !player.getAbilities().mayfly, "nach Treffer gesperrt"));
+			helper.runAfterDelay(3, () -> check(helper, !player.getAbilities().mayfly, "locked after hit"));
 			helper.runAfterDelay(110, () -> {
-				check(helper, player.getAbilities().mayfly, "nach 5 s wieder frei");
+				check(helper, player.getAbilities().mayfly, "free again after 5 s");
 				helper.succeed();
 			});
 		});
 	}
 
-	/** Fallschaden zaehlt nicht als Kampf. */
+	/** Fall damage does not count as combat. */
 	@GameTest
 	public void fallDamageDoesNotLock(GameTestHelper helper) {
 		ServerPlayer player = TestPlayers.survival(helper);
@@ -193,23 +193,23 @@ public class FlightGameTest {
 			DamageSource source = player.damageSources().fall();
 			ServerLivingEntityEvents.AFTER_DAMAGE.invoker().afterDamage(player, source, 1f, 1f, false);
 			helper.runAfterDelay(3, () -> {
-				check(helper, player.getAbilities().mayfly, "Fallschaden sperrt nicht");
+				check(helper, player.getAbilities().mayfly, "fall damage does not lock");
 				helper.succeed();
 			});
 		});
 	}
 
-	/** Kreativ-Spieler werden nicht angefasst. */
+	/** Creative players are left alone. */
 	@GameTest(maxTicks = 100)
 	@SuppressWarnings("removal")
 	public void creativeIsIgnored(GameTestHelper helper) {
-		ServerPlayer player = helper.makeMockServerPlayerInLevel(); // fest Kreativmodus
+		ServerPlayer player = helper.makeMockServerPlayerInLevel(); // always in creative mode
 		TestPlayers.setTotalXp(player, 100);
 		player.getAbilities().mayfly = true;
 		player.getAbilities().flying = true;
 		helper.runAfterDelay(60, () -> {
-			helper.assertValueEqual(TestPlayers.totalXp(player), 100L, "XP unveraendert");
-			check(helper, player.getAbilities().mayfly && player.getAbilities().flying, "Kreativflug unveraendert");
+			helper.assertValueEqual(TestPlayers.totalXp(player), 100L, "XP unchanged");
+			check(helper, player.getAbilities().mayfly && player.getAbilities().flying, "creative flight unchanged");
 			helper.succeed();
 		});
 	}

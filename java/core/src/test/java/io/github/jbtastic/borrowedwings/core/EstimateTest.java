@@ -54,7 +54,7 @@ class EstimateTest {
 			if (tick > warmup) {
 				double step = previous - remaining;
 				if (step < min || step > max) {
-					throw new AssertionError("Tick " + tick + ": Restzeit sank um " + step + " s (erwartet ~0,05)");
+					throw new AssertionError("Tick " + tick + ": remaining time dropped by " + step + " s (expected ~0.05)");
 				}
 			}
 			previous = remaining;

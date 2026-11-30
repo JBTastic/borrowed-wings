@@ -1,28 +1,28 @@
 package io.github.jbtastic.borrowedwings.core;
 
 /**
- * Mindestwerte zum Starten und Untergrenze fuer Hunger.
+ * Minimum values for starting and the floor for hunger.
  *
- * @param minStartXpPoints XP-Punkte, die man zum Starten mindestens braucht (&gt;= 1)
- * @param minStartFood     Hungerwert zum Starten (0..20, muss ueber {@code foodFloor} liegen)
- * @param foodFloor        bei diesem Hungerwert oder darunter gilt Hunger als leer (0..20)
+ * @param minStartXpPoints minimum XP points needed to start (&gt;= 1)
+ * @param minStartFood     food level needed to start (0..20, must be above {@code foodFloor})
+ * @param foodFloor        at this food level or below, hunger counts as empty (0..20)
  */
 public record ResourceLimits(long minStartXpPoints, int minStartFood, int foodFloor) {
 	public static final int MAX_FOOD = 20;
 
-	/** 7 Punkte = 1 Level; Hunger 8 zum Starten; ab 6 kann man auch in Vanilla nicht sprinten. */
+	/** 7 points = 1 level; food 8 to start; at 6 or below you cannot sprint in vanilla either. */
 	public static final ResourceLimits DEFAULT = new ResourceLimits(7, 8, 6);
 
 	public ResourceLimits {
 		if (minStartXpPoints < 1) {
-			throw new IllegalArgumentException("minStartXpPoints muss >= 1 sein: " + minStartXpPoints);
+			throw new IllegalArgumentException("minStartXpPoints must be >= 1: " + minStartXpPoints);
 		}
 		if (foodFloor < 0 || foodFloor > MAX_FOOD) {
-			throw new IllegalArgumentException("foodFloor muss 0..20 sein: " + foodFloor);
+			throw new IllegalArgumentException("foodFloor must be 0..20: " + foodFloor);
 		}
 		if (minStartFood > MAX_FOOD || minStartFood <= foodFloor) {
 			throw new IllegalArgumentException(
-					"minStartFood muss ueber foodFloor und <= 20 sein: " + minStartFood + " (foodFloor " + foodFloor + ")");
+					"minStartFood must be above foodFloor and <= 20: " + minStartFood + " (foodFloor " + foodFloor + ")");
 		}
 	}
 

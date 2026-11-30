@@ -5,10 +5,10 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Flugzustand eines Spielers, wird jeden Tick weitergeschaltet.
+ * Flight state of one player, advanced every tick.
  *
- * <p>Ablauf: IDLE → (Start) FLYING → (freiwillig) IDLE, oder FLYING → (leer/eingeschraenkt)
- * SINKING → (nach {@code sinkTicks} oder Bodenkontakt) IDLE = freier Fall.
+ * <p>Sequence: IDLE → (start) FLYING → (voluntarily) IDLE, or FLYING → (empty/restricted)
+ * SINKING → (after {@code sinkTicks} or touching the ground) IDLE = free fall.
  */
 public final class FlightSession {
 	private final FlightRules rules;
@@ -54,7 +54,7 @@ public final class FlightSession {
 	private FlightOutput flying(FlightInput in, List<FlightEvent> events) {
 		if (in.empty() || in.restricted()) {
 			phase = FlightPhase.SINKING;
-			sinkTicksLeft = Math.max(0, rules.sinkTicks() - 1); // dieser Tick zaehlt schon mit
+			sinkTicksLeft = Math.max(0, rules.sinkTicks() - 1); // this tick already counts
 			events.add(FlightEvent.SINKING_STARTED);
 			return new FlightOutput(phase, false, true, events);
 		}
@@ -89,7 +89,7 @@ public final class FlightSession {
 				events.add(FlightEvent.WARN_SECOND);
 				warnedSecond = true;
 			}
-			warnedFirst = true; // erste Warnung ist damit ueberholt
+			warnedFirst = true; // the first warning is superseded by this
 		} else if (remaining <= rules.warnFirstSeconds() && !warnedFirst) {
 			events.add(FlightEvent.WARN_FIRST);
 			warnedFirst = true;

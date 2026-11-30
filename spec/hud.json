@@ -1,5 +1,5 @@
 {
-  "description": "HUD-Anzeige der Restflugzeit. Sekunden werden aufgerundet (die Anzeige erreicht 0:00 erst, wenn wirklich nichts mehr da ist). Unter 1 h: m:ss, ab 1 h: h:mm:ss. Unendlich: ∞. Ungueltig (NaN): ?. Stufe: CRITICAL bei <= zweiter Warnschwelle, WARN bei <= erster, sonst NORMAL.",
+  "description": "HUD display of the remaining flight time. Seconds are rounded up (the display only reaches 0:00 when there is really nothing left). Under 1 h: m:ss, from 1 h: h:mm:ss. Infinite: ∞. Invalid (NaN): ?. Level: CRITICAL at <= second warning threshold, WARN at <= first, otherwise NORMAL.",
   "format": [
     { "seconds": 0.0,        "expect": "0:00" },
     { "seconds": -3.0,       "expect": "0:00" },

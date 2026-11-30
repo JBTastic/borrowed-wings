@@ -3,7 +3,7 @@ package io.github.jbtastic.borrowedwings.core;
 import java.util.List;
 import java.util.UUID;
 
-/** Veraenderbarer Entwurf einer {@link ModConfig} fuer die Config-Oberflaeche. */
+/** Mutable draft of a {@link ModConfig} for the config screen. */
 public final class ConfigDraft {
 	public ResourceMode mode;
 	public double xpPerSecond;
@@ -55,9 +55,9 @@ public final class ConfigDraft {
 	}
 
 	/**
-	 * Baut die Config.
+	 * Builds the config.
 	 *
-	 * @throws IllegalArgumentException mit lesbarer Meldung, wenn Werte ungueltig sind
+	 * @throws IllegalArgumentException with a readable message if values are invalid
 	 */
 	public ModConfig toConfig() {
 		CostConfig costs = new CostConfig(

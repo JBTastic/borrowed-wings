@@ -1,8 +1,8 @@
 {
-  "description": "Restzeit-Schaetzung. Verbrauch = Mittelwert der Kosten der letzten 'window' Ticks (oder weniger, solange noch nicht so viele da sind) * 20 Ticks/s. Hunger verfuegbar = 4 * (Saettigung + Hunger - Untergrenze) - Erschoepfung, aber 0, wenn Hunger <= Untergrenze. Restzeit: XP bzw. HUNGER = verfuegbar / Verbrauch; *_THEN_* = Summe beider; BOTH = Minimum. Verbrauch 0 = unendlich.",
+  "description": "Remaining time estimate. Consumption = mean cost of the last 'window' ticks (or fewer, as long as there are not that many yet) * 20 ticks/s. Hunger available = 4 * (saturation + hunger - floor) - exhaustion, but 0 if hunger <= floor. Remaining time: XP or HUNGER = available / consumption; *_THEN_* = sum of both; BOTH = minimum. Consumption 0 = infinite.",
   "rates": [
     {
-      "name": "voll, schweben",
+      "name": "full, hovering",
       "window": 40,
       "samples": [
         [
@@ -13,7 +13,7 @@
       "expect": 1.5
     },
     {
-      "name": "halb voll",
+      "name": "half full",
       "window": 40,
       "samples": [
         [
@@ -24,7 +24,7 @@
       "expect": 1.5
     },
     {
-      "name": "altes faellt heraus",
+      "name": "old value drops out",
       "window": 40,
       "samples": [
         [
@@ -39,7 +39,7 @@
       "expect": 3.0
     },
     {
-      "name": "gemischt im Fenster",
+      "name": "mixed in the window",
       "window": 40,
       "samples": [
         [
@@ -54,7 +54,7 @@
       "expect": 2.25
     },
     {
-      "name": "keine Messwerte",
+      "name": "no samples",
       "window": 40,
       "samples": [],
       "expect": 0.0
@@ -156,7 +156,7 @@
     }
   ],
   "hoverSimulation": {
-    "description": "Schweben: jeden Tick Kosten abbuchen und messen, Restzeit aus verfuegbaren XP. Nach dem Einschwingen muss die Restzeit pro Tick gleichmaessig um ca. 0,05 s sinken (kein Springen in 0,67-s-Stufen).",
+    "description": "Hovering: charge and measure the cost every tick, remaining time from available XP. After settling, the remaining time must drop evenly by about 0.05 s per tick (no jumping in 0.67 s steps).",
     "startPoints": 1395,
     "costPerTick": 0.075,
     "window": 100,

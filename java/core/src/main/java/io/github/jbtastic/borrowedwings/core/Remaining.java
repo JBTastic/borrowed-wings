@@ -1,14 +1,14 @@
 package io.github.jbtastic.borrowedwings.core;
 
-/** Restflugzeit-Berechnung. */
+/** Remaining flight time calculation. */
 public final class Remaining {
-	/** Vanilla: 4,0 Erschoepfung = 1 Saettigungs- bzw. Hungerpunkt. */
+	/** Vanilla: 4.0 exhaustion = 1 saturation or hunger point. */
 	private static final double EXHAUSTION_PER_POINT = 4.0;
 
 	private Remaining() {
 	}
 
-	/** Erschoepfung, die bis zur Untergrenze noch verbraucht werden kann. */
+	/** Exhaustion that can still be used up before reaching the floor. */
 	public static double hungerAvailable(int food, float saturation, float exhaustion, int floor) {
 		if (food <= floor) {
 			return 0.0;
@@ -17,7 +17,7 @@ public final class Remaining {
 		return Math.max(0.0, available);
 	}
 
-	/** Geschaetzte Restflugzeit in Sekunden. */
+	/** Estimated remaining flight time in seconds. */
 	public static double seconds(ResourceMode mode, double xpAvailable, double hungerAvailable, double xpRate,
 			double hungerRate) {
 		double xp = time(xpAvailable, xpRate);

@@ -5,8 +5,8 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * Komplette Mod-Konfiguration (Server + HUD). Zeiten in Sekunden, wie in der Config-Datei;
- * {@link #rules()} und {@link #combatLockTicks()} rechnen in Ticks um.
+ * Complete mod configuration (server + HUD). Times in seconds, as in the config file;
+ * {@link #rules()} and {@link #combatLockTicks()} convert to ticks.
  */
 public record ModConfig(ResourceMode mode, CostConfig costs, ResourceLimits limits, double warnFirstSeconds,
 		double warnSecondSeconds, double sinkSeconds, double combatLockSeconds, boolean attackLocks,
@@ -23,7 +23,7 @@ public record ModConfig(ResourceMode mode, CostConfig costs, ResourceLimits limi
 		Objects.requireNonNull(costs, "costs");
 		Objects.requireNonNull(limits, "limits");
 		bannedPlayers = List.copyOf(bannedPlayers);
-		// prueft Warnschwellen und Sinkdauer
+		// validates warning thresholds and sink duration
 		new FlightRules(warnFirstSeconds, warnSecondSeconds, toTicks(sinkSeconds), REARM_MARGIN_SECONDS);
 		ResourceCosts.requireNonNegative("combatLockSeconds", combatLockSeconds);
 	}

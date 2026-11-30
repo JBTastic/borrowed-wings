@@ -21,7 +21,7 @@ class ConfigTest {
 		for (String part : dotted.split("\\.")) {
 			cur = cur.getAsJsonObject().get(part);
 			if (cur == null) {
-				throw new AssertionError("Pfad fehlt im geschriebenen JSON: " + dotted);
+				throw new AssertionError("Path missing in written JSON: " + dotted);
 			}
 		}
 		return cur;
@@ -46,7 +46,7 @@ class ConfigTest {
 
 	private static void compareDeep(JsonElement expected, JsonElement actual, String where) {
 		if (actual == null) {
-			throw new AssertionError("fehlt: " + where);
+			throw new AssertionError("missing: " + where);
 		}
 		if (expected.isJsonObject()) {
 			for (Map.Entry<String, JsonElement> e : expected.getAsJsonObject().entrySet()) {
@@ -64,15 +64,15 @@ class ConfigTest {
 			JsonObject c = el.getAsJsonObject();
 			tests.add(DynamicTest.dynamicTest(c.get("name").getAsString(), () -> {
 				ConfigCodec.Result result = ConfigCodec.parse(c.get("json").getAsString());
-				assertEquals(c.get("warnings").getAsInt(), result.warnings().size(), "Warnungen: " + result.warnings());
+				assertEquals(c.get("warnings").getAsInt(), result.warnings().size(), "Warnings: " + result.warnings());
 				JsonObject written = JsonParser.parseString(ConfigCodec.write(result.config())).getAsJsonObject();
 				for (Map.Entry<String, JsonElement> e : c.getAsJsonObject("expect").entrySet()) {
 					assertSameValue(e.getValue(), path(written, e.getKey()), e.getKey());
 				}
-				// Rundreise: geschriebene Datei ergibt dieselbe Config ohne Warnungen
+				// Round trip: the written file yields the same config without warnings
 				ConfigCodec.Result again = ConfigCodec.parse(ConfigCodec.write(result.config()));
-				assertEquals(result.config(), again.config(), "Rundreise");
-				assertEquals(List.of(), again.warnings(), "Rundreise ohne Warnungen");
+				assertEquals(result.config(), again.config(), "Round trip");
+				assertEquals(List.of(), again.warnings(), "Round trip without warnings");
 			}));
 		}
 		return tests.stream();
@@ -85,8 +85,8 @@ class ConfigTest {
 			JsonObject c = el.getAsJsonObject();
 			tests.add(DynamicTest.dynamicTest(c.get("name").getAsString(), () -> {
 				ModConfig config = ConfigCodec.parse(c.get("json").getAsString()).config();
-				assertEquals(c.get("sinkTicks").getAsInt(), config.rules().sinkTicks(), "Sink-Ticks");
-				assertEquals(c.get("combatLockTicks").getAsInt(), config.combatLockTicks(), "Kampfsperre-Ticks");
+				assertEquals(c.get("sinkTicks").getAsInt(), config.rules().sinkTicks(), "sink ticks");
+				assertEquals(c.get("combatLockTicks").getAsInt(), config.combatLockTicks(), "combat lock ticks");
 			}));
 		}
 		return tests.stream();

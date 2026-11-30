@@ -45,7 +45,7 @@ class CountdownSmootherTest {
 								s.tick(TICK);
 							}
 						}
-						case "expect" -> assertEquals(Spec.num(step.get(1)), s.display(), EPS, "Schritt " + i);
+						case "expect" -> assertEquals(Spec.num(step.get(1)), s.display(), EPS, "Step " + i);
 						default -> throw new IllegalArgumentException(step.toString());
 					}
 				}
@@ -74,12 +74,12 @@ class CountdownSmootherTest {
 				s.target(truth + (updates % 2 == 0 ? noise : -noise));
 				double jump = Math.abs(s.display() - before);
 				if (jump > maxJump) {
-					throw new AssertionError("Tick " + tick + ": Anzeige sprang um " + jump + " s");
+					throw new AssertionError("Tick " + tick + ": display jumped by " + jump + " s");
 				}
 			}
 			double dev = Math.abs(s.display() - truth);
 			if (dev > maxDev) {
-				throw new AssertionError("Tick " + tick + ": Abweichung " + dev + " s");
+				throw new AssertionError("Tick " + tick + ": deviation " + dev + " s");
 			}
 		}
 	}

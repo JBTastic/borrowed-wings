@@ -4,8 +4,8 @@ import io.github.jbtastic.borrowedwings.core.XpMath;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * Liest und setzt XP als exakte Gesamtpunktzahl. Vanilla speichert den Fortschritt im Level
- * als float; wir rechnen ganzzahlig und setzen Level + Fortschritt daraus neu.
+ * Reads and sets XP as an exact total number of points. Vanilla stores the progress within a
+ * level as a float; we compute with integers and set level + progress from that.
  */
 final class XpBridge {
 	private XpBridge() {

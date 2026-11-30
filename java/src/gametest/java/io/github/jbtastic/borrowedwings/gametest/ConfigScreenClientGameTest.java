@@ -12,7 +12,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.gui.screens.Screen;
 
-/** Config-Bildschirm oeffnen, Screenshot, Speichern pruefen, Mod-Menu-Eintrag pruefen. */
+/** Open the config screen, take a screenshot, check saving, check the Mod Menu entry. */
 @SuppressWarnings("UnstableApiUsage")
 public class ConfigScreenClientGameTest implements FabricClientGameTest {
 	private static void check(boolean condition, String message) {
@@ -30,25 +30,25 @@ public class ConfigScreenClientGameTest implements FabricClientGameTest {
 			context.setScreen(() -> yacl.generateScreen(null));
 			context.waitTicks(10);
 			Screen screen = context.computeOnClient(mc -> mc.gui.screen());
-			check(screen instanceof YACLScreen, "YACL-Bildschirm offen: " + screen);
+			check(screen instanceof YACLScreen, "YACL screen open: " + screen);
 			context.takeScreenshot("borrowed-wings-config");
 
-			// Speichern uebernimmt den Entwurf
+			// Saving applies the draft
 			draft.mode = ResourceMode.HUNGER;
 			draft.xpPerSecond = 4.0;
 			context.runOnClient(mc -> yacl.saveFunction().run());
-			check(ConfigManager.get().mode() == ResourceMode.HUNGER, "Modus gespeichert");
-			check(ConfigManager.get().costs().xp().perSecond() == 4.0, "Kosten gespeichert");
+			check(ConfigManager.get().mode() == ResourceMode.HUNGER, "mode saved");
+			check(ConfigManager.get().costs().xp().perSecond() == 4.0, "costs saved");
 
-			// Ungueltiger Entwurf aendert nichts
+			// An invalid draft changes nothing
 			draft.warnSecondSeconds = 99;
 			context.runOnClient(mc -> yacl.saveFunction().run());
-			check(ConfigManager.get().warnSecondSeconds() == 5.0, "ungueltige Werte werden nicht gespeichert");
+			check(ConfigManager.get().warnSecondSeconds() == 5.0, "invalid values are not saved");
 
-			// Mod Menu liefert denselben Bildschirm
+			// Mod Menu provides the same screen
 			Screen fromModMenu = context.computeOnClient(mc ->
 					new BorrowedWingsModMenu().getModConfigScreenFactory().create(null));
-			check(fromModMenu instanceof YACLScreen, "Mod Menu oeffnet die Config");
+			check(fromModMenu instanceof YACLScreen, "Mod Menu opens the config");
 			context.setScreen(() -> null);
 		} finally {
 			ConfigManager.set(before);

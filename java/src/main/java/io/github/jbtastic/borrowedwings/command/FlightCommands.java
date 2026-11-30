@@ -26,9 +26,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * {@code /flight}: eigener Status (alle Spieler).
- * {@code /borrowedwings menu}: Config-Oberflaeche oeffnen (alle Spieler, Client-Mod noetig).
- * {@code /borrowedwings ...}: Verwaltung (OP-Level 2): Modus, Kosten, Sperren, Config neu laden.
+ * {@code /flight}: own status (all players).
+ * {@code /borrowedwings menu}: open the config screen (all players, requires the client mod).
+ * {@code /borrowedwings ...}: administration (OP level 2): mode, costs, bans, reload config.
  */
 public final class FlightCommands {
 	private static final DynamicCommandExceptionType UNKNOWN_MODE = new DynamicCommandExceptionType(
@@ -60,9 +60,9 @@ public final class FlightCommands {
 		}
 
 		dispatcher.register(Commands.literal("borrowedwings")
-				// fuer alle Spieler: Config-Oberflaeche oeffnen (der Client oeffnet sie)
+				// for all players: open the config screen (the client opens it)
 				.then(Commands.literal("menu").executes(FlightCommands::openMenu))
-				// Verwaltung nur fuer OPs
+				// administration for OPs only
 				.then(Commands.literal("reload").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(FlightCommands::reload))
 				.then(Commands.literal("mode").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(FlightCommands::showMode)
 						.then(Commands.argument("mode", StringArgumentType.word())
@@ -129,7 +129,7 @@ public final class FlightCommands {
 		});
 	}
 
-	/** Betrag mit Einheit, z. B. "2 XP points" oder "0.15 exhaustion (= 0.04 half drumsticks)". */
+	/** Amount with unit, e.g. "2 XP points" or "0.15 exhaustion (= 0.04 half drumsticks)". */
 	private static Component amount(CommandSourceStack source, ConfigEdits.Resource resource, double value) {
 		if (resource == ConfigEdits.Resource.XP) {
 			return Component.translatableWithFallback("command.borrowed_wings.unit.xp", "%s XP points",
@@ -163,7 +163,7 @@ public final class FlightCommands {
 				amount(source, resource, value(ModConfig.DEFAULT, resource, field)));
 	}
 
-	/** Ohne Wert: aktuelle Kosten + Standard, fuer eine oder beide Ressourcen. */
+	/** Without a value: current costs + defaults, for one or both resources. */
 	private static int showCosts(CommandContext<CommandSourceStack> ctx, ConfigEdits.Resource only) {
 		CommandSourceStack source = ctx.getSource();
 		for (ConfigEdits.Resource resource : ConfigEdits.Resource.values()) {

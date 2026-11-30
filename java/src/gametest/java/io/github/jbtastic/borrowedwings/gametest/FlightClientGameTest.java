@@ -9,8 +9,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * Ende-zu-Ende im echten Client: Doppelsprung startet den Flug, XP sinkt, das HUD zeigt die
- * Restzeit. Danach landen und pruefen, dass die Anzeige verschwindet.
+ * End to end in the real client: double jump starts flight, XP decreases, the HUD shows the
+ * remaining time. Then land and check that the display disappears.
  */
 @SuppressWarnings("UnstableApiUsage")
 public class FlightClientGameTest implements FabricClientGameTest {
@@ -24,7 +24,7 @@ public class FlightClientGameTest implements FabricClientGameTest {
 		return server.getPlayerList().getPlayers().getFirst();
 	}
 
-	/** Sprungtaste zweimal kurz druecken (je 2 Ticks halten, wie ein Mensch). */
+	/** Press the jump key briefly twice (hold for 2 ticks each, like a human). */
 	private static void doubleJump(ClientGameTestContext context) {
 		for (int i = 0; i < 2; i++) {
 			context.getInput().holdKey(o -> o.keyJump);
@@ -44,43 +44,43 @@ public class FlightClientGameTest implements FabricClientGameTest {
 			context.waitTicks(20);
 
 			check(world.getServer().computeOnServer(s -> player(s).getAbilities().mayfly),
-					"mit 30 Level darf der Spieler fliegen");
+					"with 30 levels the player may fly");
 
-			// Doppelsprung wie im Kreativmodus
+			// Double jump like in creative mode
 			doubleJump(context);
 			context.waitTicks(5);
 			check(world.getServer().computeOnServer(s -> player(s).getAbilities().flying),
-					"Doppelsprung startet den Flug");
+					"double jump starts flight");
 
 			context.waitTicks(60);
 			long level = world.getServer().computeOnServer(s -> (long) player(s).experienceLevel);
 			float progress = world.getServer().computeOnServer(s -> player(s).experienceProgress);
-			check(level < 30 || progress > 0 && level == 29, "XP wird verbraucht (Level " + level + ")");
+			check(level < 30 || progress > 0 && level == 29, "XP is consumed (level " + level + ")");
 
 			FlightStatusPayload status = context.computeOnClient(mc -> ClientFlightState.last());
-			check(status != null && status.phase() == FlightPhase.FLYING, "HUD kennt den Flug: " + status);
-			check(status.remainingSeconds() > 60, "Restzeit plausibel: " + status.remainingSeconds());
+			check(status != null && status.phase() == FlightPhase.FLYING, "HUD knows about the flight: " + status);
+			check(status.remainingSeconds() > 60, "remaining time plausible: " + status.remainingSeconds());
 			context.takeScreenshot("borrowed-wings-hud-flying");
 
-			// Anzeige zaehlt beim Schweben gleichmaessig herunter (kein Springen um 0,67 s).
+			// While hovering the display counts down evenly (no jumps of 0.67 s).
 			double previous = context.computeOnClient(mc -> ClientFlightState.displaySeconds());
 			double first = previous;
 			for (int i = 0; i < 40; i++) {
 				context.waitTick();
 				double now = context.computeOnClient(mc -> ClientFlightState.displaySeconds());
 				double step = previous - now;
-				check(step >= -0.01 && step <= 0.15, "Anzeige springt um " + step + " s (Tick " + i + ")");
+				check(step >= -0.01 && step <= 0.15, "display jumps by " + step + " s (tick " + i + ")");
 				previous = now;
 			}
 			double drop = first - previous;
-			check(drop > 1.7 && drop < 2.3, "in 2 s sinkt die Anzeige um ca. 2 s, war " + drop);
+			check(drop > 1.7 && drop < 2.3, "in 2 s the display drops by about 2 s, was " + drop);
 
-			// Flug ausschalten (Doppelsprung) -> HUD verschwindet
+			// Turn off flight (double jump) -> HUD disappears
 			doubleJump(context);
 			context.waitTicks(40);
-			check(!world.getServer().computeOnServer(s -> player(s).getAbilities().flying), "Flug beendet");
+			check(!world.getServer().computeOnServer(s -> player(s).getAbilities().flying), "flight ended");
 			FlightStatusPayload after = context.computeOnClient(mc -> ClientFlightState.last());
-			check(after != null && after.phase() == FlightPhase.IDLE, "HUD meldet Landung: " + after);
+			check(after != null && after.phase() == FlightPhase.IDLE, "HUD reports landing: " + after);
 		}
 	}
 }

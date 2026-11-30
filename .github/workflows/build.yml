@@ -1,4 +1,4 @@
-# Build + alle Tests bei jedem Push und Pull Request.
+# Build + all tests on every push and pull request.
 name: Build
 
 on:
@@ -19,14 +19,14 @@ jobs:
           distribution: temurin
           java-version: 25
       - uses: gradle/actions/setup-gradle@v4
-      - name: Build, JUnit, Server-Gametests
+      - name: Build, JUnit, server gametests
         run: ./gradlew build --console=plain
-      - name: Client-Gametests (virtueller Bildschirm)
+      - name: Client gametests (virtual display)
         run: |
           sudo apt-get update
           sudo apt-get install -y xvfb mesa-vulkan-drivers libgl1-mesa-dri
           xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest --console=plain
-      - name: Screenshots und Jar hochladen
+      - name: Upload screenshots and jar
         if: always()
         uses: actions/upload-artifact@v4
         with:

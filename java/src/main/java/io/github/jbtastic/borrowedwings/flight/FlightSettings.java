@@ -7,7 +7,7 @@ import io.github.jbtastic.borrowedwings.core.ModConfig;
 import io.github.jbtastic.borrowedwings.core.ResourceLimits;
 import io.github.jbtastic.borrowedwings.core.ResourceMode;
 
-/** Einstellungen, mit denen ein Spieler-Flug gesteuert wird (aus {@link ModConfig} abgeleitet). */
+/** Settings that control a player's flight (derived from {@link ModConfig}). */
 public record FlightSettings(ResourceMode mode, CostConfig costs, ResourceLimits limits, FlightRules rules,
 		int combatLockTicks, boolean attackLocks, int rateWindowTicks, boolean blockInWater, boolean blockInLava,
 		boolean blockWhileRiding) {

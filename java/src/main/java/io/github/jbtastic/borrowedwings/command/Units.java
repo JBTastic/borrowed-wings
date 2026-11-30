@@ -4,9 +4,9 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import net.minecraft.commands.CommandSourceStack;
 
-/** Zahlen fuer Befehlsmeldungen: hoechstens 2 Nachkommastellen, Komma fuer deutsche Clients. */
+/** Numbers for command messages: at most 2 decimal places, decimal comma for German clients. */
 final class Units {
-	/** Vanilla: 4,0 Erschoepfung = 1 Saettigungspunkt bzw. eine halbe Hungerkeule. */
+	/** Vanilla: 4.0 exhaustion = 1 saturation point or half a drumstick. */
 	static final double EXHAUSTION_PER_HALF_DRUMSTICK = 4.0;
 
 	private Units() {

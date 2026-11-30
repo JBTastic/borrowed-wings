@@ -1,6 +1,6 @@
-# Release: Tag vX.Y.Z pushen -> Build + Tests -> GitHub-Release mit angehaengter Jar.
-# Spaeter kommt hier die Horizon-Mod (.hmod) dazu; Modrinth-Upload optional per Minotaur/mc-publish
-# (Token als Secret, legt Julian selbst an). Siehe docs/PLAN.md, Abschnitt "Veroeffentlichung".
+# Release: push tag vX.Y.Z -> build + tests -> GitHub release with the jar attached.
+# Later the Horizon mod (.hmod) will be added here; Modrinth upload optional via Minotaur/mc-publish
+# (token as a secret, Julian creates it himself). See docs/PLAN.md, section "Publishing".
 name: Release
 
 on:
@@ -20,27 +20,27 @@ jobs:
           distribution: temurin
           java-version: 25
       - uses: gradle/actions/setup-gradle@v4
-      - name: Version aus dem Tag pruefen
+      - name: Check version against the tag
         working-directory: java
         run: |
           TAG_VERSION="${GITHUB_REF_NAME#v}"
           MOD_VERSION="$(grep '^mod_version=' gradle.properties | cut -d= -f2)"
           if [ "$TAG_VERSION" != "$MOD_VERSION" ]; then
-            echo "Tag $GITHUB_REF_NAME passt nicht zu mod_version=$MOD_VERSION in java/gradle.properties" >&2
+            echo "Tag $GITHUB_REF_NAME does not match mod_version=$MOD_VERSION in java/gradle.properties" >&2
             exit 1
           fi
-      - name: Build und Tests
+      - name: Build and tests
         working-directory: java
         run: |
           sudo apt-get update
           sudo apt-get install -y xvfb mesa-vulkan-drivers libgl1-mesa-dri
           ./gradlew build --console=plain
           xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest --console=plain
-      - name: GitHub-Release erstellen
+      - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           JAR="$(ls java/build/libs/borrowed-wings-*.jar | grep -v sources)"
           gh release create "$GITHUB_REF_NAME" "$JAR" \
             --title "Borrowed Wings $GITHUB_REF_NAME" \
-            --notes "Fabric 26.3. Benötigt Fabric API und YACL (optional Mod Menu). Muss auf Client und Server installiert sein."
+            --notes "Fabric 26.3. Requires Fabric API and YACL (Mod Menu optional). Must be installed on both client and server."

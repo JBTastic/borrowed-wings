@@ -7,9 +7,9 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
 /**
- * Vanilla ueberspringt Fallschaden, sobald ein Spieler fliegen DARF ({@code mayfly}) - die
- * Kreativ-Regel. Im Survival soll Fallschaden aber nur im Flug entfallen. Unverwundbare
- * (Kreativ) behalten das Vanilla-Verhalten.
+ * Vanilla skips fall damage as soon as a player is ALLOWED to fly ({@code mayfly}) - the
+ * creative rule. In survival, fall damage should only be skipped while actually flying.
+ * Invulnerable players (creative) keep the vanilla behavior.
  */
 @Mixin(Player.class)
 public abstract class PlayerFallDamageMixin {

@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
-/** Entwurf fuer die Config-Oberflaeche: alle Felder einzeln aenderbar, Pruefung beim Speichern. */
+/** Draft for the config screen: every field can be changed individually, validation on save. */
 class ConfigDraftTest {
 	@Test
 	void unchangedDraftGivesSameConfig() {
@@ -38,16 +38,16 @@ class ConfigDraftTest {
 		assertEquals(0, c.combatLockTicks());
 		assertEquals(false, c.blockInLava());
 		assertEquals(false, c.hudEnabled());
-		assertEquals(List.of(banned), c.bannedPlayers(), "gesperrte Spieler bleiben erhalten");
+		assertEquals(List.of(banned), c.bannedPlayers(), "banned players are kept");
 	}
 
 	@Test
 	void invalidCombinationIsRejected() {
 		ConfigDraft d = ConfigDraft.of(ModConfig.DEFAULT);
-		d.warnSecondSeconds = 30; // groesser als die erste Warnung
+		d.warnSecondSeconds = 30; // larger than the first warning
 		assertThrows(IllegalArgumentException.class, d::toConfig);
 		ConfigDraft e = ConfigDraft.of(ModConfig.DEFAULT);
-		e.minStartFood = 6; // nicht ueber der Untergrenze 6
+		e.minStartFood = 6; // not above the floor of 6
 		assertThrows(IllegalArgumentException.class, e::toConfig);
 		ConfigDraft f = ConfigDraft.of(ModConfig.DEFAULT);
 		f.xpPerBlockHorizontal = -1;

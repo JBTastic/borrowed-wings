@@ -17,7 +17,7 @@ import net.minecraft.world.food.FoodData;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
-/** Einschraenkungen, Mindestwerte und Ressourcen-Modi im Spiel. */
+/** Restrictions, minimum values and resource modes in the game. */
 public class RestrictionGameTest {
 	private static void check(GameTestHelper helper, boolean condition, String message) {
 		helper.assertTrue(condition, Component.literal(message));
@@ -46,7 +46,7 @@ public class RestrictionGameTest {
 		ServerPlayer player = playerAt(helper, 1, 2, 1);
 		TestPlayers.setTotalXp(player, 1395);
 		helper.runAfterDelay(3, () -> {
-			check(helper, !player.getAbilities().mayfly, "im Wasser kein Flug");
+			check(helper, !player.getAbilities().mayfly, "no flight in water");
 			helper.succeed();
 		});
 	}
@@ -57,10 +57,10 @@ public class RestrictionGameTest {
 		TestPlayers.setTotalXp(player, 1395);
 		player.getAbilities().flying = true;
 		helper.runAfterDelay(3, () -> {
-			check(helper, player.getAbilities().flying, "fliegt vor dem Wasser");
+			check(helper, player.getAbilities().flying, "flying before the water");
 			helper.setBlock(1, 2, 1, Blocks.WATER);
 			helper.runAfterDelay(3, () -> {
-				check(helper, !player.getAbilities().flying, "Flug endet im Wasser");
+				check(helper, !player.getAbilities().flying, "flight ends in water");
 				helper.succeed();
 			});
 		});
@@ -73,7 +73,7 @@ public class RestrictionGameTest {
 		FlightController.useSettings(player, FlightSettings.DEFAULT.withBlockInWater(false));
 		TestPlayers.setTotalXp(player, 1395);
 		helper.runAfterDelay(3, () -> {
-			check(helper, player.getAbilities().mayfly, "Wasser-Sperre abgeschaltet");
+			check(helper, player.getAbilities().mayfly, "water restriction disabled");
 			helper.succeed();
 		});
 	}
@@ -84,7 +84,7 @@ public class RestrictionGameTest {
 		ServerPlayer player = playerAt(helper, 1, 2, 1);
 		TestPlayers.setTotalXp(player, 1395);
 		helper.runAfterDelay(3, () -> {
-			check(helper, !player.getAbilities().mayfly, "in Lava kein Flug");
+			check(helper, !player.getAbilities().mayfly, "no flight in lava");
 			helper.succeed();
 		});
 	}
@@ -95,10 +95,10 @@ public class RestrictionGameTest {
 		TestPlayers.setTotalXp(player, 1395);
 		Boat boat = helper.spawn(EntityTypes.OAK_BOAT, 1, 2, 1);
 		helper.runAfterDelay(3, () -> {
-			check(helper, player.getAbilities().mayfly, "vorher darf er fliegen");
-			check(helper, player.startRiding(boat, true, false), "sitzt im Boot");
+			check(helper, player.getAbilities().mayfly, "may fly beforehand");
+			check(helper, player.startRiding(boat, true, false), "sitting in the boat");
 			helper.runAfterDelay(3, () -> {
-				check(helper, !player.getAbilities().mayfly, "im Boot kein Flug");
+				check(helper, !player.getAbilities().mayfly, "no flight in the boat");
 				helper.succeed();
 			});
 		});
@@ -113,13 +113,13 @@ public class RestrictionGameTest {
 		hungry.getFoodData().setFoodLevel(7);
 		fed.getFoodData().setFoodLevel(8);
 		helper.runAfterDelay(3, () -> {
-			check(helper, !hungry.getAbilities().mayfly, "Hunger 7 reicht nicht");
-			check(helper, fed.getAbilities().mayfly, "Hunger 8 reicht");
+			check(helper, !hungry.getAbilities().mayfly, "food 7 is not enough");
+			check(helper, fed.getAbilities().mayfly, "food 8 is enough");
 			helper.succeed();
 		});
 	}
 
-	/** Hunger-Modus: 10 s schweben = 0,3 * 10 = 3,0 Erschoepfung, XP bleibt. */
+	/** Hunger mode: hovering for 10 s = 0.3 * 10 = 3.0 exhaustion, XP stays. */
 	@GameTest(maxTicks = 300)
 	public void hungerModeAddsExhaustion(GameTestHelper helper) {
 		ServerPlayer player = TestPlayers.survival(helper);
@@ -129,8 +129,8 @@ public class RestrictionGameTest {
 		player.getAbilities().flying = true;
 		helper.runAfterDelay(205, () -> {
 			float ex = exhaustion(player);
-			check(helper, ex >= 2.95f && ex <= 3.1f, "Erschoepfung ca. 3,0, war " + ex);
-			helper.assertValueEqual(TestPlayers.totalXp(player), 1395L, "XP unveraendert");
+			check(helper, ex >= 2.95f && ex <= 3.1f, "exhaustion about 3.0, was " + ex);
+			helper.assertValueEqual(TestPlayers.totalXp(player), 1395L, "XP unchanged");
 			helper.succeed();
 		});
 	}
@@ -143,8 +143,8 @@ public class RestrictionGameTest {
 		player.getFoodData().setFoodLevel(20);
 		player.getAbilities().flying = true;
 		helper.runAfterDelay(100, () -> {
-			check(helper, player.getAbilities().flying, "fliegt mit Hunger weiter");
-			check(helper, exhaustion(player) > 1.0f, "Hunger wird verbraucht");
+			check(helper, player.getAbilities().flying, "keeps flying on hunger");
+			check(helper, exhaustion(player) > 1.0f, "hunger is consumed");
 			helper.succeed();
 		});
 	}
@@ -161,8 +161,8 @@ public class RestrictionGameTest {
 			AttackEntityCallback.EVENT.invoker().interact(normal, helper.getLevel(), InteractionHand.MAIN_HAND, zombie, null);
 			AttackEntityCallback.EVENT.invoker().interact(strict, helper.getLevel(), InteractionHand.MAIN_HAND, zombie, null);
 			helper.runAfterDelay(3, () -> {
-				check(helper, normal.getAbilities().mayfly, "Angreifen sperrt standardmaessig nicht");
-				check(helper, !strict.getAbilities().mayfly, "Angreifen sperrt, wenn aktiviert");
+				check(helper, normal.getAbilities().mayfly, "attacking does not lock by default");
+				check(helper, !strict.getAbilities().mayfly, "attacking locks when enabled");
 				helper.succeed();
 			});
 		});

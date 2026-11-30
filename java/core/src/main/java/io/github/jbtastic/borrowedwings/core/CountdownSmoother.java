@@ -1,12 +1,12 @@
 package io.github.jbtastic.borrowedwings.core;
 
 /**
- * Geglaetteter Countdown fuer die HUD-Anzeige (siehe spec/countdown.json).
+ * Smoothed countdown for the HUD display (see spec/countdown.json).
  *
- * <p>Der Server schickt die Restzeit nur alle paar Ticks, und beim Fliegen schwankt die
- * Schaetzung. Die Anzeige zaehlt deshalb selbst in Echtzeit herunter und uebernimmt neue
- * Werte nur gedaempft: kleines Rauschen gar nicht, mittlere Abweichungen teilweise, grosse
- * Spruenge nach unten (z. B. Wechsel in den Sprintflug) sofort, nach oben gleitend.
+ * <p>The server only sends the remaining time every few ticks, and the estimate fluctuates
+ * while flying. The display therefore counts down in real time on its own and only takes
+ * over new values in a damped way: small noise not at all, medium deviations partially, large
+ * drops (e.g. switching to sprint flight) immediately, and increases gradually.
  */
 public final class CountdownSmoother {
 	private static final double DEAD_ZONE = 1.0;
@@ -32,7 +32,7 @@ public final class CountdownSmoother {
 		return BLEND;
 	}
 
-	/** Neue Schaetzung vom Server. */
+	/** New estimate from the server. */
 	public void target(double seconds) {
 		if (Double.isNaN(display) || !Double.isFinite(display) || !Double.isFinite(seconds)) {
 			display = seconds;
@@ -44,7 +44,7 @@ public final class CountdownSmoother {
 			return;
 		}
 		if (diff > 0) {
-			// nach oben nie springen, immer gleitend anpassen
+			// never jump upwards, always adjust gradually
 			display += (diff - DEAD_ZONE) * BLEND;
 		} else if (abs > Math.max(SNAP_ABSOLUTE, SNAP_RELATIVE * seconds)) {
 			display = seconds;
@@ -53,7 +53,7 @@ public final class CountdownSmoother {
 		}
 	}
 
-	/** Echtzeit vergeht. */
+	/** Real time passes. */
 	public void tick(double dtSeconds) {
 		if (Double.isFinite(display)) {
 			display = Math.max(0.0, display - dtSeconds);

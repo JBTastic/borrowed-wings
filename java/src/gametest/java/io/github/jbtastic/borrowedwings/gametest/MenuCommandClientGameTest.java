@@ -6,7 +6,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.gui.screens.Screen;
 
-/** /borrowedwings menu oeffnet die Config-Oberflaeche (Client-Befehl, auch ohne Mod Menu). */
+/** /borrowedwings menu opens the config screen (client command, also without Mod Menu). */
 @SuppressWarnings("UnstableApiUsage")
 public class MenuCommandClientGameTest implements FabricClientGameTest {
 	@Override
@@ -17,7 +17,7 @@ public class MenuCommandClientGameTest implements FabricClientGameTest {
 			context.waitTicks(5);
 			Screen screen = context.computeOnClient(mc -> mc.gui.screen());
 			if (!(screen instanceof YACLScreen)) {
-				throw new AssertionError("/borrowedwings menu oeffnet die Config, offen ist: " + screen);
+				throw new AssertionError("/borrowedwings menu opens the config, open screen is: " + screen);
 			}
 			context.takeScreenshot("borrowed-wings-menu-command");
 			context.setScreen(() -> null);

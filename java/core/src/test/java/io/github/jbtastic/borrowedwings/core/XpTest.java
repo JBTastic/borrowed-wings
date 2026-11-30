@@ -39,10 +39,10 @@ class XpTest {
 
 	@TestFactory
 	Stream<DynamicTest> levelForTotalPoints() {
-		return list("levelForTotalPoints").stream().map(c -> DynamicTest.dynamicTest("Punkte " + c.get("total"), () -> {
+		return list("levelForTotalPoints").stream().map(c -> DynamicTest.dynamicTest("Points " + c.get("total"), () -> {
 			long total = c.get("total").getAsLong();
 			assertEquals(c.get("level").getAsInt(), XpMath.levelForTotalPoints(total), "Level");
-			assertEquals(c.get("intoLevel").getAsLong(), XpMath.pointsIntoLevel(total), "Punkte im Level");
+			assertEquals(c.get("intoLevel").getAsLong(), XpMath.pointsIntoLevel(total), "points into level");
 		}));
 	}
 
@@ -50,9 +50,9 @@ class XpTest {
 	void totalIsSumOfStepsAndRoundTrips() {
 		long sum = 0;
 		for (int level = 0; level <= 300; level++) {
-			assertEquals(sum, XpMath.totalPointsForLevel(level), "Summe bis Level " + level);
-			assertEquals(level, XpMath.levelForTotalPoints(sum), "Rueckrechnung Level " + level);
-			assertEquals(level - (level == 0 ? 0 : 1), XpMath.levelForTotalPoints(Math.max(0, sum - 1)), "knapp darunter");
+			assertEquals(sum, XpMath.totalPointsForLevel(level), "sum up to level " + level);
+			assertEquals(level, XpMath.levelForTotalPoints(sum), "inverse for level " + level);
+			assertEquals(level - (level == 0 ? 0 : 1), XpMath.levelForTotalPoints(Math.max(0, sum - 1)), "just below");
 			sum += XpMath.pointsForNextLevel(level);
 		}
 	}
@@ -85,11 +85,11 @@ class XpTest {
 		return list("accounts").stream().map(c -> DynamicTest.dynamicTest(c.get("name").getAsString(), () -> {
 			XpAccount account = new XpAccount(c.get("start").getAsLong());
 			boolean lastPaid = apply(account, c.getAsJsonArray("charges"));
-			assertEquals(c.get("points").getAsLong(), account.points(), "Punkte");
-			assertEquals(Spec.num(c.get("fraction")), account.pendingFraction(), EPS, "Bruchteil");
-			assertEquals(c.get("lastPaid").getAsBoolean(), lastPaid, "letzte Zahlung");
-			assertEquals(c.get("empty").getAsBoolean(), account.isEmpty(), "leer");
-			assertEquals(Spec.num(c.get("available")), account.available(), EPS, "verfuegbar");
+			assertEquals(c.get("points").getAsLong(), account.points(), "points");
+			assertEquals(Spec.num(c.get("fraction")), account.pendingFraction(), EPS, "fraction");
+			assertEquals(c.get("lastPaid").getAsBoolean(), lastPaid, "last payment");
+			assertEquals(c.get("empty").getAsBoolean(), account.isEmpty(), "empty");
+			assertEquals(Spec.num(c.get("available")), account.available(), EPS, "available");
 		}));
 	}
 

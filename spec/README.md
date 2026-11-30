@@ -1,19 +1,19 @@
-# Gemeinsame Testfälle
+# Shared test cases
 
-Diese JSON-Dateien beschreiben das Verhalten der Mod unabhängig von der Sprache.
-Die Java-Tests (`java/core`) und später die Rust-Tests (`rust/`) lesen dieselben Dateien.
-Neue Fälle kommen zuerst hierher (Test-Driven Development).
+These JSON files describe the behavior of the mod independently of the language.
+The Java tests (`java/core`) and later the Rust tests (`rust/`) read the same files.
+New cases go here first (test-driven development).
 
-| Datei | Inhalt |
+| File | Content |
 |---|---|
-| `costs.json` | Standardkosten und Kostenrechnung pro Tick |
-| `xp.json` | XP-Formeln und exaktes XP-Konto |
-| `resources.json` | Ressourcen-Modi, Leer-Erkennung, Startbedingungen |
-| `flight.json` | Flugphasen: Start, Stopp, Warnungen, Sinkphase, Fallhöhe |
-| `estimate.json` | Verbrauchsmessung und Restzeit |
-| `combat.json` | Kampfsperre |
-| `config.json` | Config-Datei: Standardwerte, Fehlerbehandlung |
-| `hud.json` | HUD: Restzeit-Format und Warnstufe |
-| `countdown.json` | geglätteter HUD-Countdown im Client |
+| `costs.json` | Default costs and cost calculation per tick |
+| `xp.json` | XP formulas and exact XP account |
+| `resources.json` | Resource modes, empty detection, start conditions |
+| `flight.json` | Flight phases: start, stop, warnings, sinking phase, fall distance |
+| `estimate.json` | Consumption measurement and remaining time |
+| `combat.json` | Combat lock |
+| `config.json` | Config file: default values, error handling |
+| `hud.json` | HUD: remaining time format and warning level |
+| `countdown.json` | Smoothed HUD countdown on the client |
 
-Zahlen werden mit Toleranz 1e-9 verglichen. 1 Tick = 0,05 s.
+Numbers are compared with a tolerance of 1e-9. 1 tick = 0.05 s.

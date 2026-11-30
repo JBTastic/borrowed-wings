@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.function.Consumer;
 import net.fabricmc.loader.api.FabricLoader;
 
-/** Haelt die aktuelle Config und liest/schreibt {@code config/borrowed_wings.json}. */
+/** Holds the current config and reads/writes {@code config/borrowed_wings.json}. */
 public final class ConfigManager {
 	private static final List<Consumer<ModConfig>> LISTENERS = new ArrayList<>();
 	private static volatile ModConfig current = ModConfig.DEFAULT;
@@ -28,12 +28,12 @@ public final class ConfigManager {
 		return current;
 	}
 
-	/** Wird nach jedem Laden/Aendern aufgerufen. */
+	/** Called after every load/change. */
 	public static void onChange(Consumer<ModConfig> listener) {
 		LISTENERS.add(listener);
 	}
 
-	/** Liest die Datei (legt sie mit Standardwerten an, falls sie fehlt) und gibt die Warnungen zurueck. */
+	/** Reads the file (creates it with default values if it is missing) and returns the warnings. */
 	public static List<String> load() {
 		Path file = file();
 		List<String> warnings = new ArrayList<>();
@@ -44,7 +44,7 @@ public final class ConfigManager {
 				config = result.config();
 				warnings.addAll(result.warnings());
 			} catch (IOException e) {
-				warnings.add("Config nicht lesbar: " + e.getMessage());
+				warnings.add("Config not readable: " + e.getMessage());
 			}
 		}
 		warnings.forEach(msg -> BorrowedWings.LOGGER.warn("[Config] {}", msg));
@@ -55,7 +55,7 @@ public final class ConfigManager {
 		return warnings;
 	}
 
-	/** Uebernimmt eine neue Config, speichert sie und benachrichtigt die Listener. */
+	/** Applies a new config, saves it and notifies the listeners. */
 	public static void set(ModConfig config) {
 		apply(config);
 		save();
@@ -71,7 +71,7 @@ public final class ConfigManager {
 			Files.createDirectories(file().getParent());
 			Files.writeString(file(), ConfigCodec.write(current) + "\n", StandardCharsets.UTF_8);
 		} catch (IOException e) {
-			BorrowedWings.LOGGER.error("[Config] Speichern fehlgeschlagen", e);
+			BorrowedWings.LOGGER.error("[Config] Saving failed", e);
 		}
 	}
 }

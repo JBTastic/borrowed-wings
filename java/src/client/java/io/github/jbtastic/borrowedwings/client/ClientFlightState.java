@@ -4,7 +4,7 @@ import io.github.jbtastic.borrowedwings.core.CountdownSmoother;
 import io.github.jbtastic.borrowedwings.core.FlightPhase;
 import io.github.jbtastic.borrowedwings.network.FlightStatusPayload;
 
-/** Letzter vom Server gemeldeter Flugzustand plus geglaetteter Countdown (nur Client). */
+/** Last flight state reported by the server plus the smoothed countdown (client only). */
 public final class ClientFlightState {
 	private static final double SECONDS_PER_TICK = 0.05;
 	private static final CountdownSmoother SMOOTHER = new CountdownSmoother();
@@ -17,7 +17,7 @@ public final class ClientFlightState {
 		return last;
 	}
 
-	/** Geglaettete Restzeit fuer die Anzeige. */
+	/** Smoothed remaining time for the display. */
 	public static double displaySeconds() {
 		return SMOOTHER.display();
 	}
@@ -31,7 +31,7 @@ public final class ClientFlightState {
 		}
 	}
 
-	/** Jeden Client-Tick (nicht im Pausenmenue). */
+	/** Every client tick (not while in the pause menu). */
 	static void tick() {
 		FlightStatusPayload s = last;
 		if (s != null && s.phase() == FlightPhase.FLYING) {

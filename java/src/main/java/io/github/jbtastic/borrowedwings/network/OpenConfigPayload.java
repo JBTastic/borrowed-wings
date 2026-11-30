@@ -6,7 +6,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 
-/** Server → Client: Config-Oberflaeche oeffnen (fuer /borrowedwings menu). */
+/** Server → client: open the config screen (for /borrowedwings menu). */
 public record OpenConfigPayload() implements CustomPacketPayload {
 	public static final OpenConfigPayload INSTANCE = new OpenConfigPayload();
 	public static final Type<OpenConfigPayload> TYPE =

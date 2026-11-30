@@ -11,5 +11,5 @@ pluginManagement {
 
 rootProject.name = 'borrowed-wings'
 
-// Reine Logik ohne Minecraft-Abhaengigkeit (spaeter 1:1 nach Rust portiert)
+// Pure logic without a Minecraft dependency (to be ported 1:1 to Rust later)
 include 'core'

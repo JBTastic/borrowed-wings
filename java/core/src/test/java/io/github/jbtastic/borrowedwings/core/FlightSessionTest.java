@@ -55,13 +55,13 @@ class FlightSessionTest {
 						out.events().forEach(ev -> events.add(ev.name()));
 					}
 					JsonObject e = step.getAsJsonObject("expect");
-					String where = "Schritt " + stepNo;
-					assertEquals(e.get("phase").getAsString(), out.phase().name(), where + ": Phase");
+					String where = "Step " + stepNo;
+					assertEquals(e.get("phase").getAsString(), out.phase().name(), where + ": phase");
 					assertEquals(e.get("mayFly").getAsBoolean(), out.mayFly(), where + ": mayFly");
-					assertEquals(e.get("resetFall").getAsBoolean(), out.resetFallDistance(), where + ": Fallhoehe zuruecksetzen");
+					assertEquals(e.get("resetFall").getAsBoolean(), out.resetFallDistance(), where + ": reset fall distance");
 					List<String> expected = new ArrayList<>();
 					step.getAsJsonArray("events").forEach(x -> expected.add(x.getAsString()));
-					assertEquals(expected, events, where + ": Ereignisse");
+					assertEquals(expected, events, where + ": events");
 				}
 			}));
 		}

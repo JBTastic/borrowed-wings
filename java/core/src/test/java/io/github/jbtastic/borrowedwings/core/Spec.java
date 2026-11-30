@@ -7,7 +7,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/** Liest die gemeinsamen Testfaelle aus spec/ (Pfad kommt aus Gradle). */
+/** Reads the shared test cases from spec/ (the path comes from Gradle). */
 final class Spec {
 	private Spec() {
 	}
@@ -15,16 +15,16 @@ final class Spec {
 	static JsonObject load(String file) {
 		String dir = System.getProperty("spec.dir");
 		if (dir == null) {
-			throw new IllegalStateException("System-Property spec.dir fehlt");
+			throw new IllegalStateException("System property spec.dir is missing");
 		}
 		try {
 			return JsonParser.parseString(Files.readString(Path.of(dir, file))).getAsJsonObject();
 		} catch (IOException e) {
-			throw new IllegalStateException("Spec-Datei nicht lesbar: " + file, e);
+			throw new IllegalStateException("Spec file not readable: " + file, e);
 		}
 	}
 
-	/** Zahl, die auch als "NaN"/"Infinity"-String angegeben sein darf. */
+	/** Number that may also be given as a "NaN"/"Infinity" string. */
 	static double num(JsonElement e) {
 		if (e.getAsJsonPrimitive().isString()) {
 			return Double.parseDouble(e.getAsString());

@@ -12,8 +12,8 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.entity.HumanoidArm;
 
 /**
- * Restflugzeit neben der Hotbar (auf der Seite ohne Zweithand-Slot), nur waehrend des Flugs
- * oder Sinkens. Weiss = genug, gelb = erste Warnung, rot = zweite Warnung/Sinken.
+ * Remaining flight time next to the hotbar (on the side without the offhand slot), only while
+ * flying or sinking. White = enough, yellow = first warning, red = second warning/sinking.
  */
 final class FlightHud {
 	private static final int WHITE = 0xFFFFFFFF;

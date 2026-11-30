@@ -1,29 +1,29 @@
 {
-  "description": "Kosten pro Zeitschritt: perSecond * seconds + perBlockHorizontal * horizontal + perBlockUp * max(0, dy). XP in Punkten, Hunger als Erschoepfung.",
+  "description": "Cost per time step: perSecond * seconds + perBlockHorizontal * horizontal + perBlockUp * max(0, dy). XP in points, hunger as exhaustion.",
   "defaults": {
     "xp":     { "perSecond": 1.5, "perBlockHorizontal": 0.15, "perBlockUp": 0.25 },
     "hunger": { "perSecond": 0.3, "perBlockHorizontal": 0.1,  "perBlockUp": 0.15 }
   },
   "cases": [
-    { "name": "XP schweben, 1 Tick",              "costs": "xp",     "seconds": 0.05, "horizontal": 0.0,   "dy": 0.0,    "expect": 0.075 },
-    { "name": "XP schweben, 1 Sekunde",           "costs": "xp",     "seconds": 1.0,  "horizontal": 0.0,   "dy": 0.0,    "expect": 1.5 },
-    { "name": "XP fliegen, 1 Tick (10,92 m/s)",   "costs": "xp",     "seconds": 0.05, "horizontal": 0.546, "dy": 0.0,    "expect": 0.1569 },
-    { "name": "XP steigen, 1 Tick (7,5 m/s)",     "costs": "xp",     "seconds": 0.05, "horizontal": 0.0,   "dy": 0.375,  "expect": 0.16875 },
-    { "name": "XP sinken kostet nur Grundbetrag", "costs": "xp",     "seconds": 0.05, "horizontal": 0.0,   "dy": -0.5,   "expect": 0.075 },
-    { "name": "XP schraeg hoch",                  "costs": "xp",     "seconds": 0.05, "horizontal": 0.4,   "dy": 0.2,    "expect": 0.185 },
-    { "name": "Hunger schweben, 1 Sekunde",       "costs": "hunger", "seconds": 1.0,  "horizontal": 0.0,   "dy": 0.0,    "expect": 0.3 },
-    { "name": "Hunger fliegen, 1 Tick",           "costs": "hunger", "seconds": 0.05, "horizontal": 0.546, "dy": 0.0,    "expect": 0.0696 },
-    { "name": "Eigene Werte",                     "costs": { "perSecond": 2.0, "perBlockHorizontal": 0.0, "perBlockUp": 1.0 }, "seconds": 0.5, "horizontal": 3.0, "dy": 2.0, "expect": 3.0 },
-    { "name": "Alles 0 kostet nichts",            "costs": { "perSecond": 0.0, "perBlockHorizontal": 0.0, "perBlockUp": 0.0 }, "seconds": 1.0, "horizontal": 5.0, "dy": 5.0, "expect": 0.0 },
-    { "name": "Keine Zeit, keine Bewegung",       "costs": "xp",     "seconds": 0.0,  "horizontal": 0.0,   "dy": 0.0,    "expect": 0.0 }
+    { "name": "XP hovering, 1 tick",              "costs": "xp",     "seconds": 0.05, "horizontal": 0.0,   "dy": 0.0,    "expect": 0.075 },
+    { "name": "XP hovering, 1 second",           "costs": "xp",     "seconds": 1.0,  "horizontal": 0.0,   "dy": 0.0,    "expect": 1.5 },
+    { "name": "XP flying, 1 tick (10.92 m/s)",   "costs": "xp",     "seconds": 0.05, "horizontal": 0.546, "dy": 0.0,    "expect": 0.1569 },
+    { "name": "XP climbing, 1 tick (7.5 m/s)",     "costs": "xp",     "seconds": 0.05, "horizontal": 0.0,   "dy": 0.375,  "expect": 0.16875 },
+    { "name": "XP sinking costs only the base amount", "costs": "xp",     "seconds": 0.05, "horizontal": 0.0,   "dy": -0.5,   "expect": 0.075 },
+    { "name": "XP diagonally up",                  "costs": "xp",     "seconds": 0.05, "horizontal": 0.4,   "dy": 0.2,    "expect": 0.185 },
+    { "name": "Hunger hovering, 1 second",       "costs": "hunger", "seconds": 1.0,  "horizontal": 0.0,   "dy": 0.0,    "expect": 0.3 },
+    { "name": "Hunger flying, 1 tick",           "costs": "hunger", "seconds": 0.05, "horizontal": 0.546, "dy": 0.0,    "expect": 0.0696 },
+    { "name": "Custom values",                     "costs": { "perSecond": 2.0, "perBlockHorizontal": 0.0, "perBlockUp": 1.0 }, "seconds": 0.5, "horizontal": 3.0, "dy": 2.0, "expect": 3.0 },
+    { "name": "All zero costs nothing",            "costs": { "perSecond": 0.0, "perBlockHorizontal": 0.0, "perBlockUp": 0.0 }, "seconds": 1.0, "horizontal": 5.0, "dy": 5.0, "expect": 0.0 },
+    { "name": "No time, no movement",       "costs": "xp",     "seconds": 0.0,  "horizontal": 0.0,   "dy": 0.0,    "expect": 0.0 }
   ],
   "invalid": [
-    { "name": "negative Zeit",              "costs": "xp", "seconds": -0.05, "horizontal": 0.0,  "dy": 0.0 },
-    { "name": "negative Horizontalstrecke", "costs": "xp", "seconds": 0.05,  "horizontal": -1.0, "dy": 0.0 },
+    { "name": "negative time",              "costs": "xp", "seconds": -0.05, "horizontal": 0.0,  "dy": 0.0 },
+    { "name": "negative horizontal distance", "costs": "xp", "seconds": 0.05,  "horizontal": -1.0, "dy": 0.0 },
     { "name": "NaN",                        "costs": "xp", "seconds": "NaN", "horizontal": 0.0,  "dy": 0.0 }
   ],
   "invalidConfig": [
-    { "name": "negativer Grundbetrag", "costs": { "perSecond": -1.0, "perBlockHorizontal": 0.0, "perBlockUp": 0.0 } },
-    { "name": "unendlich",             "costs": { "perSecond": "Infinity", "perBlockHorizontal": 0.0, "perBlockUp": 0.0 } }
+    { "name": "negative base amount", "costs": { "perSecond": -1.0, "perBlockHorizontal": 0.0, "perBlockUp": 0.0 } },
+    { "name": "infinite",             "costs": { "perSecond": "Infinity", "perBlockHorizontal": 0.0, "perBlockUp": 0.0 } }
   ]
 }

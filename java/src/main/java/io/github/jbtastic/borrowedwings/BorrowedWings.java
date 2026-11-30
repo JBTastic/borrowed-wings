@@ -21,6 +21,6 @@ public class BorrowedWings implements ModInitializer {
 		FlightController.register();
 		FlightCommands.register();
 		ConfigManager.load();
-		LOGGER.info("Borrowed Wings geladen");
+		LOGGER.info("Borrowed Wings loaded");
 	}
 }

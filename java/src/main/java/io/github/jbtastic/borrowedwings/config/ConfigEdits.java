@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/** Kleine Aenderungen an einer (unveraenderlichen) Config, fuer Befehle und GUI. */
+/** Small changes to an (immutable) config, for commands and the GUI. */
 public final class ConfigEdits {
 	private ConfigEdits() {
 	}

@@ -1,8 +1,8 @@
 package io.github.jbtastic.borrowedwings.core;
 
 /**
- * Kosten einer Ressource: pro Sekunde (auch beim Schweben), pro Block horizontal,
- * pro Block aufwaerts. Alle Werte muessen endlich und &gt;= 0 sein.
+ * Costs of one resource: per second (also while hovering), per block horizontally,
+ * per block upwards. All values must be finite and &gt;= 0.
  */
 public record ResourceCosts(double perSecond, double perBlockHorizontal, double perBlockUp) {
 	public ResourceCosts {
@@ -13,7 +13,7 @@ public record ResourceCosts(double perSecond, double perBlockHorizontal, double 
 
 	static void requireNonNegative(String name, double value) {
 		if (!Double.isFinite(value) || value < 0) {
-			throw new IllegalArgumentException(name + " muss endlich und >= 0 sein: " + value);
+			throw new IllegalArgumentException(name + " must be finite and >= 0: " + value);
 		}
 	}
 }

@@ -1,5 +1,5 @@
 {
-  "description": "Geglaetteter HUD-Countdown im Client. tick(n) = n Ticks a 0,05 s: Anzeige zaehlt in Echtzeit herunter (nicht unter 0). target(x) = neue Schaetzung vom Server: Abweichung <= deadZone wird ignoriert; groesser als max(snapAbsolute, snapRelative * x) wird sofort uebernommen; dazwischen wird (Abweichung - deadZone) * blend ausgeglichen. Nach OBEN wird nie gesprungen, sondern immer gleitend angepasst ((Abweichung - deadZone) * blend), damit ein Countdown nicht hochspringt, aber nach einem Verhaltenswechsel (Reisen -> Schweben) in wenigen Sekunden umschwenkt. Nach unten wird ein grosser Sprung sofort uebernommen. Unendlich/NaN wird direkt uebernommen.",
+  "description": "Smoothed HUD countdown on the client. tick(n) = n ticks of 0.05 s each: the display counts down in real time (not below 0). target(x) = new estimate from the server: a difference <= deadZone is ignored; a difference larger than max(snapAbsolute, snapRelative * x) is applied immediately; in between, (difference - deadZone) * blend is corrected. The display never jumps UP, it always adjusts gradually ((difference - deadZone) * blend), so a countdown does not jump up but still swings over within a few seconds after a change in behavior (traveling -> hovering). Downwards, a large jump is applied immediately. Infinity/NaN is applied directly.",
   "defaults": {
     "deadZone": 1.0,
     "snapAbsolute": 3.0,
@@ -8,7 +8,7 @@
   },
   "scenarios": [
     {
-      "name": "gleichmaessig",
+      "name": "steady",
       "steps": [
         [
           "target",
@@ -45,7 +45,7 @@
       ]
     },
     {
-      "name": "kleines Rauschen wird ignoriert",
+      "name": "small noise is ignored",
       "steps": [
         [
           "target",
@@ -74,7 +74,7 @@
       ]
     },
     {
-      "name": "mittlere Abweichung teilweise ausgleichen",
+      "name": "medium difference partially corrected",
       "steps": [
         [
           "target",
@@ -99,7 +99,7 @@
       ]
     },
     {
-      "name": "grosser Sprung wird uebernommen",
+      "name": "large jump is applied",
       "steps": [
         [
           "target",
@@ -116,7 +116,7 @@
       ]
     },
     {
-      "name": "grosser Sprung nach oben wird geglaettet",
+      "name": "large jump up is smoothed",
       "steps": [
         [
           "target",
@@ -141,7 +141,7 @@
       ]
     },
     {
-      "name": "mittlerer Anstieg geglaettet",
+      "name": "medium rise smoothed",
       "steps": [
         [
           "target",
@@ -158,7 +158,7 @@
       ]
     },
     {
-      "name": "unendlich",
+      "name": "infinite",
       "steps": [
         [
           "target",
@@ -187,7 +187,7 @@
       ]
     },
     {
-      "name": "nicht unter 0",
+      "name": "not below 0",
       "steps": [
         [
           "target",
@@ -204,7 +204,7 @@
       ]
     },
     {
-      "name": "vor dem ersten Wert",
+      "name": "before the first value",
       "steps": [
         [
           "expect",
@@ -222,7 +222,7 @@
     }
   ],
   "noiseSimulation": {
-    "description": "Wahre Restzeit sinkt 1 s pro s; der Server meldet alle 10 Ticks einen Wert mit +-2 s Rauschen (abwechselnd). Die Anzeige darf hoechstens 2 s von der wahren Zeit abweichen und bei einem Update hoechstens 0,6 s springen.",
+    "description": "The true remaining time drops 1 s per s; every 10 ticks the server reports a value with +-2 s noise (alternating). The display may deviate from the true time by at most 2 s and jump by at most 0.6 s on an update.",
     "start": 400.0,
     "noise": 2.0,
     "updateEvery": 10,

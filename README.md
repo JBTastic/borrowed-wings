@@ -1,94 +1,93 @@
 # Borrowed Wings
 
-Creative-Flug im Survival, der laufend etwas kostet: XP und/oder Hunger.
-Doppelsprung wie im Kreativmodus, solange man es sich leisten kann.
+Creative flight in survival that costs something while you fly: XP and/or hunger.
+Double jump like in creative mode, as long as you can afford it.
 
-- **Phase 1:** Java-Mod für Minecraft 26.3, nur Fabric (Ordner `java/`).
-- **Phase 2 (später):** Rust-Port für den Horizon-Launcher (Ordner `rust/`).
+- **Phase 1:** Java mod for Minecraft 26.3, Fabric only (folder `java/`).
+- **Phase 2 (later):** Rust port for the Horizon launcher (folder `rust/`).
 
 ## Features
 
-- **Fliegen wie im Kreativmodus** (Doppelsprung, gleiche Geschwindigkeit), aber es kostet:
-  - Grundbetrag pro Sekunde (auch beim Schweben) + Zuschlag pro Block seitwärts + pro Block aufwärts.
-  - Bezahlen mit **XP-Punkten** (Standard), **Hunger**, erst XP dann Hunger, erst Hunger dann XP, oder beidem.
-  - XP wird exakt in Punkten abgerechnet (keine Rundungsfehler wie bei Vanilla).
-- **Mindestwerte zum Starten** (Standard: 1 Level bzw. Hunger 8).
-- **Warnungen** bei 10 s und 5 s Restzeit (Text + Ton). Ist alles verbraucht: 3 s langsames Sinken, dann freier Fall.
-- **Fallschaden:** im Flug keiner; der Flugstart setzt die Fallhöhe zurück (Abfangen kurz vor dem Boden geht).
-- **Einschränkungen** (abschaltbar): kein Flug in Wasser, Lava, beim Reiten; 5 s Kampfsperre nach Schaden durch Mobs/Spieler (Fallschaden zählt nicht).
-- **HUD:** Restflugzeit neben der Hotbar (weiß/gelb/rot).
-- **Config-Oberfläche** (YACL, über Mod Menu erreichbar) und Datei `config/borrowed_wings.json`.
-- Kreativ- und Zuschauermodus bleiben unberührt.
+- **Fly like in creative mode** (double jump, same speed), but it costs:
+  - A base amount per second (also while hovering) + an extra amount per block sideways + per block upwards.
+  - Pay with **XP points** (default), **hunger**, XP first then hunger, hunger first then XP, or both.
+  - XP is charged exactly in points (no rounding errors like in vanilla).
+- **Minimum values to start** (default: 1 level or hunger 8).
+- **Warnings** at 10 s and 5 s remaining (text + sound). Once everything is used up: 3 s of slow sinking, then free fall.
+- **Fall damage:** none while flying; starting flight resets the fall distance (catching yourself just above the ground works).
+- **Restrictions** (can be turned off): no flight in water, lava, or while riding; 5 s combat lock after damage from mobs/players (fall damage does not count).
+- **HUD:** remaining flight time next to the hotbar (white/yellow/red).
+- **Config screen** (YACL, reachable through Mod Menu) and the file `config/borrowed_wings.json`.
+- Creative and spectator mode are not affected.
 
-Standardkosten: 1,5 XP-Punkte/s beim Schweben, +0,15 pro Block seitwärts, +0,25 pro Block aufwärts.
-Level 30 reicht damit für ca. 15 min Schweben oder ca. 7 min Reisen (Herleitung in [docs/PLAN.md](docs/PLAN.md)).
+Default costs: 1.5 XP points/s while hovering, +0.15 per block sideways, +0.25 per block upwards.
+With that, level 30 lasts about 15 min of hovering or about 7 min of traveling (derivation in [docs/PLAN.md](docs/PLAN.md)).
 
 ## Installation
 
-Benötigt **Fabric Loader**, **Fabric API** und **YACL** (YetAnotherConfigLib); **Mod Menu** ist optional.
-Die Mod muss **auf dem Client und auf dem Server** installiert sein (im Einzelspieler einfach in den `mods`-Ordner).
-Ohne Mod auf dem Client kann man auf einem Server trotzdem fliegen, sieht aber keine HUD-Anzeige.
+Requires **Fabric Loader**, **Fabric API** and **YACL** (YetAnotherConfigLib); **Mod Menu** is optional.
+The mod must be installed **on the client and on the server** (in singleplayer just put it in the `mods` folder).
+Without the mod on the client you can still fly on a server, but you won't see the HUD display.
 
-## Befehle
+## Commands
 
-| Befehl | Wer | Wirkung |
+| Command | Who | Effect |
 |---|---|---|
-| `/flight` | alle | eigener Status: Modus, Phase, Schwebezeit übrig |
-| `/borrowedwings menu` | alle | Config-Oberfläche öffnen (Client-Mod nötig) |
-| `/borrowedwings mode` | OP | aktueller Modus, Standard und erlaubte Werte |
-| `/borrowedwings mode <XP\|HUNGER\|XP_THEN_HUNGER\|HUNGER_THEN_XP\|BOTH>` | OP | womit bezahlt wird |
-| `/borrowedwings cost` | OP | alle Kosten: aktuell und Standard, mit Einheiten |
-| `/borrowedwings cost xp [<feld>]` / `cost hunger [<feld>]` | OP | Kosten einer Ressource bzw. eines Felds anzeigen |
-| `/borrowedwings cost xp <feld> <xpPoints>` | OP | XP-Kosten setzen (in XP-Punkten) |
-| `/borrowedwings cost hunger <feld> <exhaustion>` | OP | Hunger-Kosten setzen (in Erschöpfung) |
-| `/borrowedwings ban <spieler>` / `unban <spieler>` | OP | Spieler darf nicht (mehr) fliegen |
-| `/borrowedwings bans` | OP | Liste der gesperrten Spieler |
-| `/borrowedwings reload` | OP | Config-Datei neu laden |
+| `/flight` | everyone | your own status: mode, phase, hover time left |
+| `/borrowedwings menu` | everyone | open the config screen (client mod required) |
+| `/borrowedwings mode` | OP | current mode, default and allowed values |
+| `/borrowedwings mode <XP\|HUNGER\|XP_THEN_HUNGER\|HUNGER_THEN_XP\|BOTH>` | OP | what you pay with |
+| `/borrowedwings cost` | OP | all costs: current and default, with units |
+| `/borrowedwings cost xp [<field>]` / `cost hunger [<field>]` | OP | show the costs of a resource or a field |
+| `/borrowedwings cost xp <field> <xpPoints>` | OP | set XP costs (in XP points) |
+| `/borrowedwings cost hunger <field> <exhaustion>` | OP | set hunger costs (in exhaustion) |
+| `/borrowedwings ban <player>` / `unban <player>` | OP | player may not fly (any more) / may fly again |
+| `/borrowedwings bans` | OP | list of banned players |
+| `/borrowedwings reload` | OP | reload the config file |
 
-Felder: `perSecond` (immer beim Fliegen, auch beim Schweben), `perBlockHorizontal` (pro Block
-seitwärts), `perBlockUp` (pro Block aufwärts; Sinken kostet nichts extra).
+Fields: `perSecond` (always while flying, also while hovering), `perBlockHorizontal` (per block
+sideways), `perBlockUp` (per block upwards; sinking costs nothing extra).
 
-Einheiten:
-- **XP-Punkte**: Erfahrungspunkte. Level 1 kostet 7 Punkte, höhere Level brauchen mehr
-  (Level 30 = 1395 Punkte insgesamt).
-- **Erschöpfung** (exhaustion), wie in Vanilla: **4,0 Erschöpfung = 1 Sättigungspunkt bzw. eine
-  halbe Hungerkeule**. Zum Vergleich: Sprinten kostet 0,1 Erschöpfung pro Block.
+Units:
+- **XP points**: experience points. Level 1 costs 7 points, higher levels need more
+  (level 30 = 1395 points in total).
+- **Exhaustion**, as in vanilla: **4.0 exhaustion = 1 saturation point or half a
+  hunger shank**. For comparison: sprinting costs 0.1 exhaustion per block.
 
-Änderungen per Befehl werden sofort gespeichert.
+Changes made by command are saved immediately.
 
-## Entwicklung
+## Development
 
 ```bash
 cd java
-./gradlew build                                    # JUnit + Server-Gametests
-xvfb-run -a ./gradlew runClientGameTest            # Client-Gametests ohne Fenster
-./gradlew runProductionClientGameTest              # fertige Jar in Produktionsumgebung starten
+./gradlew build                                    # JUnit + server gametests
+xvfb-run -a ./gradlew runClientGameTest            # client gametests without a window
+./gradlew runProductionClientGameTest              # start the finished jar in a production environment
 ```
 
-Fertige Jar: `java/build/libs/borrowed-wings-<version>.jar`.
+Finished jar: `java/build/libs/borrowed-wings-<version>.jar`.
 
-Aufbau:
+Layout:
 
 ```
-docs/   Plan, Fragen, Konzept (für beide Versionen)
-spec/   gemeinsame Testfälle (JSON), gegen die Java- und Rust-Tests laufen
-java/   Fabric-Mod (Gradle): core/ = reine Logik, src/ = Mod, src/gametest/ = Spiel-Tests
-rust/   Horizon-Mod (cargo), kommt in Phase 2
+docs/   plan, questions, concept (for both versions)
+spec/   shared test cases (JSON) that the Java and Rust tests run against
+java/   Fabric mod (Gradle): core/ = pure logic, src/ = mod, src/gametest/ = game tests
+rust/   Horizon mod (cargo), coming in phase 2
 ```
 
-Ein Branch `main`. Ein gemeinsames Release-Tag `vX.Y.Z` pro Release; jeder Release enthält die
-Fabric-Jar und, sobald es sie gibt, die Horizon-Mod (`.hmod`). Releases baut GitHub Actions
-automatisch beim Pushen eines Tags (`.github/workflows/release.yml`).
+One branch, `main`. One shared release tag `vX.Y.Z` per release; each release contains the
+Fabric jar and, once it exists, the Horizon mod (`.hmod`). GitHub Actions builds releases
+automatically when a tag is pushed (`.github/workflows/release.yml`).
 
-- [docs/PLAN.md](docs/PLAN.md): Konzept, Architektur, Meilensteine, Veröffentlichung
-- [docs/FRAGEN.md](docs/FRAGEN.md): Entscheidungen
-- [docs/REFERENZEN.md](docs/REFERENZEN.md): ähnliche Mods
-- [docs/TESTEN.md](docs/TESTEN.md): automatisches Testen (Fabric und Horizon)
+- [docs/PLAN.md](docs/PLAN.md): concept, architecture, milestones, publishing
+- [docs/QUESTIONS.md](docs/QUESTIONS.md): decisions
+- [docs/REFERENCES.md](docs/REFERENCES.md): similar mods
+- [docs/TESTING.md](docs/TESTING.md): automated testing (Fabric and Horizon)
 
 ## Credits / Inspiration
 
 Builder's Dream (Lothrazar), HyskExpFly (YkinLing), Flight Mod (ewewukek, MIT),
-Survival Fly (Dillon8775). Es wird kein Code aus Survival Fly (All Rights Reserved)
-übernommen.
+Survival Fly (Dillon8775). No code is taken from Survival Fly (All Rights Reserved).
 
-Lizenz: MIT (siehe [LICENSE](LICENSE)).
+License: MIT (see [LICENSE](LICENSE)).

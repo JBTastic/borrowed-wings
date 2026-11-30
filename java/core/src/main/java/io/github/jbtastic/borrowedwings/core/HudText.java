@@ -1,6 +1,6 @@
 package io.github.jbtastic.borrowedwings.core;
 
-/** Text und Warnstufe fuer die HUD-Anzeige. */
+/** Text and warning level for the HUD display. */
 public final class HudText {
 	private HudText() {
 	}
@@ -9,7 +9,7 @@ public final class HudText {
 		NORMAL, WARN, CRITICAL
 	}
 
-	/** Restzeit als m:ss bzw. h:mm:ss, aufgerundet auf ganze Sekunden. */
+	/** Remaining time as m:ss or h:mm:ss, rounded up to whole seconds. */
 	public static String format(double seconds) {
 		if (Double.isNaN(seconds)) {
 			return "?";

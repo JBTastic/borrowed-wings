@@ -6,14 +6,14 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
 
-/** Pruefungen fuer Orte, an denen nicht geflogen werden darf. */
+/** Checks for places where flying is not allowed. */
 final class Restrictions {
 	private Restrictions() {
 	}
 
 	/**
-	 * Steht der Spieler mit Fuessen oder Kopf in der Fluessigkeit? Prueft die Bloecke direkt,
-	 * statt sich auf Vanillas Wasser-Flag zu verlassen (das wird erst im Entity-Tick aktualisiert).
+	 * Are the player's feet or head in the fluid? Checks the blocks directly instead of
+	 * relying on vanilla's water flag (which is only updated during the entity tick).
 	 */
 	static boolean inFluid(ServerPlayer player, TagKey<Fluid> fluid) {
 		Level level = player.level();

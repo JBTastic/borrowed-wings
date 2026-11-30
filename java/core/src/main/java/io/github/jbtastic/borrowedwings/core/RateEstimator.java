@@ -1,6 +1,6 @@
 package io.github.jbtastic.borrowedwings.core;
 
-/** Gleitender Mittelwert der Kosten pro Tick ueber die letzten {@code window} Ticks, in pro Sekunde. */
+/** Moving average of the cost per tick over the last {@code window} ticks, expressed per second. */
 public final class RateEstimator {
 	private static final int TICKS_PER_SECOND = 20;
 
@@ -10,7 +10,7 @@ public final class RateEstimator {
 
 	public RateEstimator(int window) {
 		if (window < 1) {
-			throw new IllegalArgumentException("window muss >= 1 sein: " + window);
+			throw new IllegalArgumentException("window must be >= 1: " + window);
 		}
 		samples = new double[window];
 	}

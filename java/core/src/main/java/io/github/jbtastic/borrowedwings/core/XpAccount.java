@@ -1,13 +1,13 @@
 package io.github.jbtastic.borrowedwings.core;
 
 /**
- * Exaktes XP-Konto in ganzen Punkten mit Bruchteil-Akku.
+ * Exact XP account in whole points with a fraction accumulator.
  *
- * <p>Kosten werden aufsummiert; faellig werden nur ganze Punkte. So gehen auch sehr kleine
- * Kosten pro Tick nicht verloren, und es entstehen keine float-Rundungsfehler wie in Vanilla.
+ * <p>Costs are summed up; only whole points are deducted. This way even very small costs per
+ * tick are not lost, and there are no float rounding errors like in vanilla.
  */
 public final class XpAccount {
-	/** Toleranz gegen Gleitkomma-Fehler beim Aufsummieren (10 x 0,1 soll genau 1 sein). */
+	/** Tolerance against floating-point errors when summing up (10 x 0.1 should be exactly 1). */
 	private static final double EPS = 1e-9;
 
 	private long points;
@@ -21,10 +21,10 @@ public final class XpAccount {
 	}
 
 	/**
-	 * Bucht Kosten ab.
+	 * Charges a cost.
 	 *
-	 * @return {@code true}, wenn die Kosten bezahlt werden konnten; {@code false}, wenn das
-	 *         Konto dafuer nicht reicht (es wird dann auf 0 gesetzt)
+	 * @return {@code true} if the cost could be paid; {@code false} if the account does not
+	 *         cover it (it is then set to 0)
 	 */
 	public boolean charge(double cost) {
 		ResourceCosts.requireNonNegative("cost", cost);
@@ -47,12 +47,12 @@ public final class XpAccount {
 		return points;
 	}
 
-	/** Gesammelter Bruchteil, der noch keinen ganzen Punkt ergibt (0 &lt;= x &lt; 1). */
+	/** Accumulated fraction that does not yet add up to a whole point (0 &lt;= x &lt; 1). */
 	public double pendingFraction() {
 		return pending;
 	}
 
-	/** Punkte minus angesammelter Bruchteil. */
+	/** Points minus the accumulated fraction. */
 	public double available() {
 		return points - pending;
 	}

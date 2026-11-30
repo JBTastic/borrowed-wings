@@ -46,7 +46,7 @@ class ResourcesTest {
 			JsonObject e = c.getAsJsonObject("expect");
 			assertEquals(e.get("xp").getAsDouble(), charge.xp(), EPS, "XP");
 			assertEquals(e.get("hunger").getAsDouble(), charge.hunger(), EPS, "Hunger");
-			assertEquals(e.get("empty").getAsBoolean(), charge.empty(), "leer");
+			assertEquals(e.get("empty").getAsBoolean(), charge.empty(), "empty");
 		}));
 	}
 
