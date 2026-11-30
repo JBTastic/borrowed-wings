@@ -1,0 +1,13 @@
+[package]
+name = "borrowed-wings-core"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+description = "Pure game logic of Borrowed Wings (XP, costs, flight phases, HUD, config), without Minecraft dependencies."
+
+[lib]
+name = "borrowed_wings_core"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }

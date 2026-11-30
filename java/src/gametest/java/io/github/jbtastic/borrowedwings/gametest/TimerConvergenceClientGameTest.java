@@ -93,16 +93,16 @@ public class TimerConvergenceClientGameTest implements FabricClientGameTest {
 			context.waitTicks(20);
 
 			scenario(context, world, "climb", () -> context.getInput().holdKey(o -> o.keyJump),
-					() -> context.getInput().releaseKey(o -> o.keyJump), 50);
+					() -> context.getInput().releaseKey(o -> o.keyJump), 100);
 			scenario(context, world, "forward", () -> context.getInput().holdKey(o -> o.keyUp),
-					() -> context.getInput().releaseKey(o -> o.keyUp), 50);
+					() -> context.getInput().releaseKey(o -> o.keyUp), 100);
 			scenario(context, world, "sprint forward", () -> {
 				context.getInput().holdKey(o -> o.keySprint);
 				context.getInput().holdKey(o -> o.keyUp);
 			}, () -> {
 				context.getInput().releaseKey(o -> o.keyUp);
 				context.getInput().releaseKey(o -> o.keySprint);
-			}, 50);
+			}, 100);
 		}
 	}
 }
