@@ -179,7 +179,10 @@ new build in the CHANGELOG entry of the next release.
 2. Add a section `## [X.Y.Z] - YYYY-MM-DD` to `CHANGELOG.md`, with the Minecraft line and
    `Horizon build: nightly-<date> (<short sha>)` below the heading, and update the download table
    in `README.md`.
-3. Commit, then tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+3. Commit, then create a **signed** tag and push it:
+   `git tag -s vX.Y.Z -m "Release X.Y.Z" && git push origin vX.Y.Z`.
+   Release tags are signed with the maintainer's GPG key (`3683A1222399FD44`, also on the
+   maintainer's GitHub account); commits are not. Check a tag with `git tag -v vX.Y.Z`.
 
 Pushing the tag runs `.github/workflows/release.yml`. It checks that the tag matches all three
 versions and that the CHANGELOG has the section, runs the tests, builds the jar and both `.hmod`
